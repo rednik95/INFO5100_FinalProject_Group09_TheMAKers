@@ -1,45 +1,58 @@
 /*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
+ * To change this license header, choose License Headers in Project Properties.
+ * To change this template file, choose Tools | Templates
+ * and open the template in the editor.
  */
 package ui;
 
 import business.ConfigureASystem;
 import business.EcoSystem;
+import business.domain.CustomerProfile;
+import business.domain.SubscriptionPlan;
 import business.enterprise.Enterprise;
+import business.enterprise.GoodLifeFitnessEnterprise;
 import business.network.Network;
 import business.organization.Organization;
 import business.useraccount.UserAccount;
-import java.awt.BorderLayout;
+import business.util.AppValidator;
+
 import java.awt.CardLayout;
-import java.awt.Color;
-import java.awt.Dimension;
-import java.awt.Font;
-import java.awt.GridLayout;
-import javax.swing.BorderFactory;
-import javax.swing.JButton;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.JPasswordField;
-import javax.swing.JSplitPane;
-import javax.swing.JTextField;
 import javax.swing.SwingConstants;
-import javax.swing.SwingUtilities;
 
 /**
  *
- * @author Kinder
+ * @author Kinder Izzo Celemin
  */
 public class MainJFrame extends javax.swing.JFrame {
 
-    private EcoSystem system;
+    EcoSystem system;
 
-
+    /**
+     * Creates new form PricingMainFrame
+     */
     public MainJFrame() {
-        this.system = ConfigureASystem.configure();
         initComponents();
+        this.system = ConfigureASystem.configure();
+
+        // Window & startup defaults (runs safely after NetBeans initComponents)
+        setTitle("GoodLife-FlexGear National Fitness, Equipment Rental & Wellness Ecosystem");
+        setSize(1280, 800);
+        setLocationRelativeTo(null);
+        SplitHomeArea.setDividerLocation(210);
+
+        lblTitle.setHorizontalAlignment(SwingConstants.CENTER);
+
+        // Pre-fill System Admin credentials for quick testing & hide Logout until logged in
+        fdUserName.setText("sysadmin");
+        fdPassword.setText("Admin@123");
+        setLoggedIn(false);
+    }
+
+    public void insert(JPanel jpanel) {
+        CardSequencePanel.add(jpanel);
+        ((CardLayout) CardSequencePanel.getLayout()).next(CardSequencePanel);
     }
 
     /**
@@ -51,21 +64,270 @@ public class MainJFrame extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        SplitHomeArea = new javax.swing.JSplitPane();
+        actionsidejpanel = new javax.swing.JPanel();
+        btnLogin = new javax.swing.JButton();
+        lblUserName = new javax.swing.JLabel();
+        fdUserName = new javax.swing.JTextField();
+        lblPassword = new javax.swing.JLabel();
+        btnSignup = new javax.swing.JButton();
+        fdPassword = new javax.swing.JPasswordField();
+        btnLogout = new javax.swing.JButton();
+        CardSequencePanel = new javax.swing.JPanel();
+        lblTitle = new javax.swing.JLabel();
+
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
-        getContentPane().setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
+        actionsidejpanel.setBackground(new java.awt.Color(0, 153, 153));
+        actionsidejpanel.setMinimumSize(new java.awt.Dimension(200, 200));
+
+        btnLogin.setText("Login");
+        btnLogin.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                LoginButtonActionPerformed(evt);
+            }
+        });
+
+        lblUserName.setText("User Name");
+
+        fdUserName.setText("admin");
+
+        lblPassword.setText("Password");
+
+        btnSignup.setText("Sign up");
+        btnSignup.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnSignupLoginButtonActionPerformed(evt);
+            }
+        });
+
+        btnLogout.setText("Logout");
+        btnLogout.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnLogoutActionPerformed(evt);
+            }
+        });
+
+        javax.swing.GroupLayout actionsidejpanelLayout = new javax.swing.GroupLayout(actionsidejpanel);
+        actionsidejpanel.setLayout(actionsidejpanelLayout);
+        actionsidejpanelLayout.setHorizontalGroup(
+            actionsidejpanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(actionsidejpanelLayout.createSequentialGroup()
+                .addGroup(actionsidejpanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(actionsidejpanelLayout.createSequentialGroup()
+                        .addGap(10, 10, 10)
+                        .addGroup(actionsidejpanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                            .addComponent(btnSignup, javax.swing.GroupLayout.PREFERRED_SIZE, 70, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(lblUserName)
+                            .addComponent(fdUserName, javax.swing.GroupLayout.DEFAULT_SIZE, 130, Short.MAX_VALUE)
+                            .addComponent(lblPassword)
+                            .addComponent(btnLogin, javax.swing.GroupLayout.PREFERRED_SIZE, 70, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(fdPassword)))
+                    .addGroup(actionsidejpanelLayout.createSequentialGroup()
+                        .addContainerGap()
+                        .addComponent(btnLogout)))
+                .addGap(96, 96, 96))
         );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
+        actionsidejpanelLayout.setVerticalGroup(
+            actionsidejpanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(actionsidejpanelLayout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(btnLogout)
+                .addGap(21, 21, 21)
+                .addComponent(lblUserName)
+                .addGap(4, 4, 4)
+                .addComponent(fdUserName, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(6, 6, 6)
+                .addComponent(lblPassword, javax.swing.GroupLayout.PREFERRED_SIZE, 20, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(4, 4, 4)
+                .addComponent(fdPassword, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(btnLogin, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(btnSignup, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap())
         );
+
+        SplitHomeArea.setLeftComponent(actionsidejpanel);
+
+        CardSequencePanel.setLayout(new java.awt.CardLayout());
+
+        lblTitle.setFont(new java.awt.Font("Dialog", 0, 24)); // NOI18N
+        lblTitle.setForeground(new java.awt.Color(102, 153, 255));
+        lblTitle.setText("GoodLife–FlexGear Fitness & Equipment Ecosystem");
+        CardSequencePanel.add(lblTitle, "card2");
+
+        SplitHomeArea.setRightComponent(CardSequencePanel);
+
+        getContentPane().add(SplitHomeArea, java.awt.BorderLayout.CENTER);
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void LoginButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_LoginButtonActionPerformed
+        String un = fdUserName.getText().trim();
+        String pw = new String(fdPassword.getPassword()).trim();
+
+        if (!AppValidator.isNotEmpty(un) || !AppValidator.isNotEmpty(pw)) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Please enter both a username and password.",
+                    "Validation Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
+            return;
+        }
+
+        // 1. Check root EcoSystem (System Admin)
+        UserAccount useraccount = system.getUserAccountDirectory().authenticateUser(un, pw);
+        Enterprise inEnterprise = null;
+        Organization inOrganization = null;
+
+        // 2. Traverse Network -> Enterprise -> Organization directories
+        if (useraccount == null) {
+            for (Network network : system.getNetworkList()) {
+                for (Enterprise enterprise : network.getEnterpriseDirectory().getEnterpriseList()) {
+                    useraccount = enterprise.getUserAccountDirectory().authenticateUser(un, pw);
+                    if (useraccount == null) {
+                        for (Organization organization : enterprise.getOrganizationDirectory().getOrganizationList()) {
+                            useraccount = organization.getUserAccountDirectory().authenticateUser(un, pw);
+                            if (useraccount != null) {
+                                inEnterprise = enterprise;
+                                inOrganization = organization;
+                                break;
+                            }
+                        }
+                    } else {
+                        inEnterprise = enterprise;
+                        break;
+                    }
+                    if (inOrganization != null) {
+                        break;
+                    }
+                }
+                if (inEnterprise != null) {
+                    break;
+                }
+            }
+        }
+
+        if (useraccount == null) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Invalid username or password. Try 'sysadmin' / 'Admin@123' or 'advisor1' / 'Pass@123'.",
+                    "Login Failed",
+                    JOptionPane.ERROR_MESSAGE
+            );
+            return;
+        }
+
+        // 3. Switch sidebar to logged-in state & route polymorphically via Role.createWorkArea()
+        setLoggedIn(true);
+
+        JPanel workArea = useraccount.getRole().createWorkArea(
+                CardSequencePanel,
+                useraccount,
+                inOrganization,
+                inEnterprise,
+                system
+        );
+
+        CardSequencePanel.removeAll();
+        CardSequencePanel.add("WorkArea", workArea);
+        CardLayout layout = (CardLayout) CardSequencePanel.getLayout();
+        layout.show(CardSequencePanel, "WorkArea");
+        CardSequencePanel.revalidate();
+        CardSequencePanel.repaint();
+
+    }//GEN-LAST:event_LoginButtonActionPerformed
+
+    private void btnSignupLoginButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSignupLoginButtonActionPerformed
+        // Quick Self-Registration for a new GoodLife Fitness Member (CustomerProfile)
+        GoodLifeFitnessEnterprise goodLifeEnt = null;
+        for (Network net : system.getNetworkList()) {
+            for (Enterprise ent : net.getEnterpriseDirectory().getEnterpriseList()) {
+                if (ent instanceof GoodLifeFitnessEnterprise) {
+                    goodLifeEnt = (GoodLifeFitnessEnterprise) ent;
+                    break;
+                }
+            }
+        }
+
+        if (goodLifeEnt == null || goodLifeEnt.getSubscriptionCatalog().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "GoodLife Fitness Enterprise is not initialized.", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        String fullName = JOptionPane.showInputDialog(this, "Enter Full Name:", "New Member Sign Up", JOptionPane.PLAIN_MESSAGE);
+        if (fullName == null) {
+            return;
+        }
+
+        String email = JOptionPane.showInputDialog(this, "Enter Email Address (e.g., alex@fitness.ca):", "New Member Sign Up", JOptionPane.PLAIN_MESSAGE);
+        if (email == null) {
+            return;
+        }
+
+        String ageStr = JOptionPane.showInputDialog(this, "Enter Age (16 - 100):", "New Member Sign Up", JOptionPane.PLAIN_MESSAGE);
+        if (ageStr == null) {
+            return;
+        }
+
+        int age;
+        try {
+            age = Integer.parseInt(ageStr.trim());
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "Age must be a valid whole number.", "Validation Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        if (!AppValidator.isNotEmpty(fullName) || !AppValidator.isValidEmail(email) || !AppValidator.isValidAge(age)) {
+            JOptionPane.showMessageDialog(this, "Invalid input! Check name, email format, and age (16-100).", "Validation Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        SubscriptionPlan defaultPlan = goodLifeEnt.getSubscriptionCatalog().get(0);
+        CustomerProfile newMember = new CustomerProfile(fullName.trim(), email.trim(), age, defaultPlan);
+        goodLifeEnt.getCustomerDirectory().add(0, newMember);
+
+        JOptionPane.showMessageDialog(
+                this,
+                "Welcome to GoodLife–FlexGear, " + newMember.getFullName() + "!\n"
+                + "Customer ID: " + newMember.getCustomerId() + "\n"
+                + "Plan: " + defaultPlan.getPlanName() + "\n\n"
+                + "Log in as 'advisor1' (Pass@123) to view your profile or submit WR1/WR6 requests.",
+                "Member Registered",
+                JOptionPane.INFORMATION_MESSAGE
+        );
+    }//GEN-LAST:event_btnSignupLoginButtonActionPerformed
+
+    private void btnLogoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLogoutActionPerformed
+        // Clear credentials and restore login controls
+        fdUserName.setText("");
+        fdPassword.setText("");
+        setLoggedIn(false);
+
+        // Return to welcome screen
+        CardSequencePanel.removeAll();
+        CardSequencePanel.add(lblTitle, "card2");
+        CardLayout layout = (CardLayout) CardSequencePanel.getLayout();
+        layout.show(CardSequencePanel, "card2");
+        CardSequencePanel.revalidate();
+        CardSequencePanel.repaint();
+    }//GEN-LAST:event_btnLogoutActionPerformed
+
+    private void setLoggedIn(boolean loggedIn) {
+        fdUserName.setVisible(!loggedIn);
+        fdPassword.setVisible(!loggedIn);
+        btnLogin.setVisible(!loggedIn);
+        btnSignup.setVisible(!loggedIn);
+        lblUserName.setVisible(!loggedIn);
+        lblPassword.setVisible(!loggedIn);
+
+        btnLogout.setVisible(loggedIn);
+        actionsidejpanel.revalidate();
+        actionsidejpanel.repaint();
+    }
 
     /**
      * @param args the command line arguments
@@ -93,6 +355,13 @@ public class MainJFrame extends javax.swing.JFrame {
             java.util.logging.Logger.getLogger(MainJFrame.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
         }
         //</editor-fold>
+        //</editor-fold>
+        //</editor-fold>
+        //</editor-fold>
+        //</editor-fold>
+        //</editor-fold>
+        //</editor-fold>
+        //</editor-fold>
 
         /* Create and display the form */
         java.awt.EventQueue.invokeLater(new Runnable() {
@@ -103,5 +372,16 @@ public class MainJFrame extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JPanel CardSequencePanel;
+    private javax.swing.JSplitPane SplitHomeArea;
+    private javax.swing.JPanel actionsidejpanel;
+    private javax.swing.JButton btnLogin;
+    private javax.swing.JButton btnLogout;
+    private javax.swing.JButton btnSignup;
+    private javax.swing.JPasswordField fdPassword;
+    private javax.swing.JTextField fdUserName;
+    private javax.swing.JLabel lblPassword;
+    private javax.swing.JLabel lblTitle;
+    private javax.swing.JLabel lblUserName;
     // End of variables declaration//GEN-END:variables
 }
