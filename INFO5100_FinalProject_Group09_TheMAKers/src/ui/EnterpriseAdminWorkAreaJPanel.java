@@ -6,12 +6,13 @@ package ui;
 
 import business.EcoSystem;
 import business.enterprise.Enterprise;
+import java.awt.CardLayout;
 import javax.swing.JPanel;
 
 /**
  * @desc Enterprise Administrator WorkArea for managing internal Organizations,
  * Employees, and UserAccounts.
- * @author Kinder
+ * @author Mayu
  */
 public class EnterpriseAdminWorkAreaJPanel extends javax.swing.JPanel {
 
@@ -25,7 +26,17 @@ public class EnterpriseAdminWorkAreaJPanel extends javax.swing.JPanel {
         this.enterprise = enterprise;
         this.system = system;
         initComponents();
-        refreshData();
+        setupUI();
+        refreshAll();
+    }
+    
+     private void setupUI() {
+         btnBack.setVisible(false);
+    }
+
+    private void open(JPanel panel, String name) {
+        container.add(name, panel);
+        ((CardLayout) container.getLayout()).next(container);
     }
 
     /**
@@ -37,23 +48,104 @@ public class EnterpriseAdminWorkAreaJPanel extends javax.swing.JPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        jLabel1 = new javax.swing.JLabel();
+        btnManageOrganization = new javax.swing.JButton();
+        btnManageEmployee = new javax.swing.JButton();
+        btnManageUserAccount = new javax.swing.JButton();
+        btnBack = new javax.swing.JButton();
+
+        jLabel1.setFont(new java.awt.Font("Helvetica Neue", 1, 18)); // NOI18N
+        jLabel1.setText("Enterprise Administrator: ");
+
+        btnManageOrganization.setText("Manage Organization");
+        btnManageOrganization.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnManageOrganizationActionPerformed(evt);
+            }
+        });
+
+        btnManageEmployee.setText("Manage Employee");
+        btnManageEmployee.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnManageEmployeeActionPerformed(evt);
+            }
+        });
+
+        btnManageUserAccount.setText("Manage User Account");
+        btnManageUserAccount.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnManageUserAccountActionPerformed(evt);
+            }
+        });
+
+        btnBack.setText("Back");
+        btnBack.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnBackActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(32, 32, 32)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(btnManageUserAccount)
+                    .addComponent(btnManageOrganization)
+                    .addComponent(jLabel1)
+                    .addComponent(btnManageEmployee))
+                .addContainerGap(192, Short.MAX_VALUE))
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(btnBack)
+                .addGap(28, 28, 28))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(33, 33, 33)
+                .addComponent(jLabel1)
+                .addGap(53, 53, 53)
+                .addComponent(btnManageOrganization)
+                .addGap(32, 32, 32)
+                .addComponent(btnManageEmployee)
+                .addGap(37, 37, 37)
+                .addComponent(btnManageUserAccount)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 33, Short.MAX_VALUE)
+                .addComponent(btnBack)
+                .addGap(27, 27, 27))
         );
     }// </editor-fold>//GEN-END:initComponents
 
-    private void refreshData() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
-    }
+    private void btnManageOrganizationActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnManageOrganizationActionPerformed
+        // TODO add your handling code here:
+          open(new ManageOrganizationsJPanel(container, enterprise, system), "manageOrganizationsJPanel");
+    }//GEN-LAST:event_btnManageOrganizationActionPerformed
 
+    private void btnManageEmployeeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnManageEmployeeActionPerformed
+        // TODO add your handling code here:
+        open(new ManageEmployeeJPanel(container, enterprise, system), "manageEmployeeJPanel");
+    }//GEN-LAST:event_btnManageEmployeeActionPerformed
+
+    private void btnManageUserAccountActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnManageUserAccountActionPerformed
+        // TODO add your handling code here:
+       open(new ManageUserAccountJPanel(container, enterprise, system), "manageUserAccountJPanel");
+    }//GEN-LAST:event_btnManageUserAccountActionPerformed
+
+    private void btnBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnBackActionPerformed
+private void refreshAll() {
+    jLabel1.setText("Enterprise Administrator: " + enterprise.getName());
+}
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnBack;
+    private javax.swing.JButton btnManageEmployee;
+    private javax.swing.JButton btnManageOrganization;
+    private javax.swing.JButton btnManageUserAccount;
+    private javax.swing.JLabel jLabel1;
     // End of variables declaration//GEN-END:variables
 }

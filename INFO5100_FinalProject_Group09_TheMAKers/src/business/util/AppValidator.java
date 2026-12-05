@@ -11,7 +11,7 @@ import java.util.regex.Pattern;
  * Enforces non-null checks, Regex pattern matching, and bounds across int,
  * double, float, and Boolean.
  * 
- * @author Mayu Rocha Yamada
+ * @author Mayu
  */
 public class AppValidator {
 
@@ -46,4 +46,28 @@ public class AppValidator {
     public static boolean isValidRateFloat(float rate) {
         return rate >= 0.0f && rate <= 1.0f;
     }
+
+public static boolean isValidName(String name) {
+    return isNotEmpty(name)
+            && name.trim().matches("[A-Za-z][A-Za-z .'\\-]{1,49}");
+}
+
+public static boolean isValidUsername(String username) {
+    return isNotEmpty(username)
+            && username.matches("[A-Za-z0-9._-]{3,30}");
+}
+
+public static boolean isStrongPassword(String password) {
+    return password != null
+            && password.length() >= 8
+            && password.matches(".*[A-Z].*")
+            && password.matches(".*[a-z].*")
+            && password.matches(".*[0-9].*")
+            && password.matches(".*[^A-Za-z0-9].*");
+}
+
+public static final String PASSWORD_RULES =
+        "Password must be at least 8 characters and include "
+        + "uppercase, lowercase, number, and special character.";
+
 }
