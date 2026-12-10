@@ -10,7 +10,15 @@ import business.enterprise.FlexGearEquipmentEnterprise;
 import business.organization.Organization;
 import business.useraccount.UserAccount;
 import javax.swing.JPanel;
+import business.domain.EquipmentModel;
+import business.domain.EquipmentUnit;
+import business.workqueue.DeliveryAppointmentWorkRequest;
 
+import java.awt.CardLayout;
+import java.util.ArrayList;
+
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
 /**
  * @desc Role 5: Inventory Specialist WorkArea (FlexGear Enterprise - Org 3).
  * Manages approved equipment catalog models, serialized units, soft-deletes,
@@ -24,15 +32,29 @@ public class InventorySpecialistWorkAreaJPanel extends javax.swing.JPanel {
     private UserAccount account;
     private FlexGearEquipmentEnterprise enterprise;
     private EcoSystem system;
+    
+    private ArrayList<EquipmentModel> displayedModels =
+        new ArrayList<>();
+
+    private ArrayList<EquipmentUnit> displayedUnits =
+        new ArrayList<>();
+    
+    private Organization organization;
 
     public InventorySpecialistWorkAreaJPanel(JPanel container, UserAccount acc, Organization org, Enterprise ent, EcoSystem sys) {
         this.container = container;
         this.account = acc;
+        this.organization = org;
         this.enterprise = (FlexGearEquipmentEnterprise) ent;
         this.system = sys;
+        
         initComponents();
         refreshAll();
+        
+        
     }
+    
+    
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -43,23 +65,497 @@ public class InventorySpecialistWorkAreaJPanel extends javax.swing.JPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        jLabel1 = new javax.swing.JLabel();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        jTable1 = new javax.swing.JTable();
+        jLabel2 = new javax.swing.JLabel();
+        jLabel3 = new javax.swing.JLabel();
+        jScrollPane2 = new javax.swing.JScrollPane();
+        jTable2 = new javax.swing.JTable();
+        btnAdd = new javax.swing.JButton();
+        btnscheduleDelivery = new javax.swing.JButton();
+        btnDeactive = new javax.swing.JButton();
+        btnBack = new javax.swing.JButton();
+
+        jLabel1.setFont(new java.awt.Font("Helvetica Neue", 1, 14)); // NOI18N
+        jLabel1.setText("Equipment and Inventory ");
+
+        jTable1.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null}
+            },
+            new String [] {
+                "Model ID", "Model Name", "Manufacture", "Category", "Specification", "Total Units", "Active"
+            }
+        ));
+        jScrollPane1.setViewportView(jTable1);
+
+        jLabel2.setText("Equipment Models");
+
+        jLabel3.setText("Equipment Units");
+
+        jTable2.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null}
+            },
+            new String [] {
+                "Unit ID", "Model Name", "Serial Number", "Status", "Location", "Delivery Status"
+            }
+        ));
+        jScrollPane2.setViewportView(jTable2);
+
+        btnAdd.setText("Add Model");
+        btnAdd.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnAddActionPerformed(evt);
+            }
+        });
+
+        btnscheduleDelivery.setText("Schedule Delivery");
+        btnscheduleDelivery.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnscheduleDeliveryActionPerformed(evt);
+            }
+        });
+
+        btnDeactive.setText("Deactive");
+        btnDeactive.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnDeactiveActionPerformed(evt);
+            }
+        });
+
+        btnBack.setText("Back");
+        btnBack.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnBackActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(38, 38, 38)
+                .addComponent(btnBack)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                .addGap(29, 29, 29)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(jScrollPane2)
+                    .addComponent(jScrollPane1)
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(0, 0, Short.MAX_VALUE)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(layout.createSequentialGroup()
+                                .addGap(310, 310, 310)
+                                .addComponent(jLabel1))
+                            .addComponent(jLabel2))
+                        .addGap(297, 297, 297)
+                        .addComponent(btnAdd))
+                    .addGroup(javax.swing.GroupLayout.Alignment.LEADING, layout.createSequentialGroup()
+                        .addComponent(jLabel3)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(btnscheduleDelivery)
+                        .addGap(49, 49, 49)
+                        .addComponent(btnDeactive)))
+                .addGap(112, 112, 112))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                        .addComponent(btnAdd)
+                        .addGap(14, 14, 14))
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(jLabel1)
+                        .addGap(8, 8, 8)
+                        .addComponent(jLabel2)))
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 174, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel3)
+                    .addComponent(btnscheduleDelivery)
+                    .addComponent(btnDeactive))
+                .addGap(24, 24, 24)
+                .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 188, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(btnBack)
+                .addContainerGap(49, Short.MAX_VALUE))
         );
     }// </editor-fold>//GEN-END:initComponents
 
+    private void btnAddActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddActionPerformed
+        // TODO add your handling code here:
+           String modelName = JOptionPane.showInputDialog(
+            this,
+            "Enter equipment model name:"
+    );
+
+    if (modelName == null
+            || modelName.trim().isEmpty()) {
+        return;
+    }
+
+    String category = JOptionPane.showInputDialog(
+            this,
+            "Enter category:"
+    );
+
+    if (category == null
+            || category.trim().isEmpty()) {
+        return;
+    }
+
+    String supplier = JOptionPane.showInputDialog(
+            this,
+            "Enter manufacturer:"
+    );
+
+    if (supplier == null
+            || supplier.trim().isEmpty()) {
+        return;
+    }
+
+    String priceText = JOptionPane.showInputDialog(
+            this,
+            "Enter daily rental price:"
+    );
+
+    double dailyPrice;
+
+    try {
+        dailyPrice = Double.parseDouble(
+                priceText.trim()
+        );
+
+        if (dailyPrice <= 0) {
+            throw new NumberFormatException();
+        }
+
+    } catch (Exception ex) {
+        JOptionPane.showMessageDialog(
+                this,
+                "Please enter a valid positive price.",
+                "Invalid Price",
+                JOptionPane.WARNING_MESSAGE
+        );
+        return;
+    }
+
+    enterprise.getEquipmentCatalog()
+            .addEquipmentModel(
+                    modelName.trim(),
+                    category.trim(),
+                    supplier.trim(),
+                    dailyPrice
+            );
+
+    JOptionPane.showMessageDialog(
+            this,
+            "Equipment model added successfully.",
+            "Success",
+            JOptionPane.INFORMATION_MESSAGE
+    );
+
+    refreshAll();
+    
+    }//GEN-LAST:event_btnAddActionPerformed
+
+    private void btnscheduleDeliveryActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnscheduleDeliveryActionPerformed
+        // TODO add your handling code here:
+        
+        int selectedRow = jTable2.getSelectedRow();
+
+    if (selectedRow < 0) {
+        JOptionPane.showMessageDialog(
+                this,
+                "Please select an equipment unit first.",
+                "No Unit Selected",
+                JOptionPane.WARNING_MESSAGE
+        );
+        return;
+    }
+
+    EquipmentUnit selectedUnit =
+            displayedUnits.get(selectedRow);
+
+    String address = JOptionPane.showInputDialog(
+            this,
+            "Enter customer address:"
+    );
+
+    if (address == null || address.trim().isEmpty()) {
+        return;
+    }
+
+    String postalCode = JOptionPane.showInputDialog(
+            this,
+            "Enter postal code:"
+    );
+
+    if (postalCode == null || postalCode.trim().isEmpty()) {
+        return;
+    }
+
+    String scheduledDate = JOptionPane.showInputDialog(
+            this,
+            "Enter delivery date, for example 2026-12-20:"
+    );
+
+    if (scheduledDate == null
+            || scheduledDate.trim().isEmpty()) {
+        return;
+    }
+
+    String[] appointmentOptions = {
+        "Delivery",
+        "Return Pickup"
+    };
+
+    String appointmentType = (String) JOptionPane.showInputDialog(
+            this,
+            "Select appointment type:",
+            "Appointment Type",
+            JOptionPane.QUESTION_MESSAGE,
+            null,
+            appointmentOptions,
+            appointmentOptions[0]
+    );
+
+    if (appointmentType == null) {
+        return;
+    }
+
+    Organization deliveryOrganization =
+            findDeliveryOrganization();
+
+    if (deliveryOrganization == null) {
+        JOptionPane.showMessageDialog(
+                this,
+                "Regional Delivery Dispatch Organization was not found.",
+                "Error",
+                JOptionPane.ERROR_MESSAGE
+        );
+        return;
+    }
+
+    DeliveryAppointmentWorkRequest request =
+            new DeliveryAppointmentWorkRequest();
+
+    request.setAssignedUnit(selectedUnit);
+    request.setCustomerAddress(address.trim());
+    request.setPostalCode(postalCode.trim());
+    request.setScheduledDate(scheduledDate.trim());
+    request.setAppointmentType(appointmentType);
+    request.setSender(account);
+    request.setStatus("Scheduled");
+    request.setMessage(
+            "Delivery appointment for "
+            + selectedUnit.getSerialNumber()
+    );
+
+    organization.getWorkQueue()
+            .getWorkRequestList()
+            .add(request);
+
+    deliveryOrganization.getWorkQueue()
+            .getWorkRequestList()
+            .add(request);
+
+    account.getWorkQueue()
+            .getWorkRequestList()
+            .add(request);
+
+    JOptionPane.showMessageDialog(
+            this,
+            "Delivery scheduled successfully.",
+            "Success",
+            JOptionPane.INFORMATION_MESSAGE
+    );
+
+    refreshAll();
+    }//GEN-LAST:event_btnscheduleDeliveryActionPerformed
+
+    private void btnDeactiveActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeactiveActionPerformed
+        // TODO add your handling code here:
+          int selectedRow = jTable2.getSelectedRow();
+
+    if (selectedRow < 0) {
+        JOptionPane.showMessageDialog(
+                this,
+                "Please select an equipment unit first.",
+                "No Unit Selected",
+                JOptionPane.WARNING_MESSAGE
+        );
+        return;
+    }
+
+    EquipmentUnit selectedUnit =
+            displayedUnits.get(selectedRow);
+
+    int confirm = JOptionPane.showConfirmDialog(
+            this,
+            "Deactivate this equipment unit?",
+            "Confirm Deactivation",
+            JOptionPane.YES_NO_OPTION
+    );
+
+    if (confirm != JOptionPane.YES_OPTION) {
+        return;
+    }
+
+    selectedUnit.updateCondition(
+            "Inactive",
+            false
+    );
+
+    JOptionPane.showMessageDialog(
+            this,
+            "Equipment unit deactivated successfully.",
+            "Success",
+            JOptionPane.INFORMATION_MESSAGE
+    );
+
+    refreshAll();
+    }//GEN-LAST:event_btnDeactiveActionPerformed
+
+    private void btnBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackActionPerformed
+        // TODO add your handling code here:
+      if (container != null
+            && container.getLayout() instanceof java.awt.CardLayout) {
+
+        java.awt.CardLayout layout =
+                (java.awt.CardLayout) container.getLayout();
+
+        layout.previous(container);
+      }
+        
+    }//GEN-LAST:event_btnBackActionPerformed
+
+    private Organization findDeliveryOrganization() {
+
+    for (business.network.Network network
+            : system.getNetworkList()) {
+
+        for (Enterprise ent
+                : network.getEnterpriseDirectory()
+                        .getEnterpriseList()) {
+
+            if (ent.getEnterpriseType()
+                    == Enterprise.EnterpriseType.LogisticsAndInsurance) {
+
+                for (Organization org
+                        : ent.getOrganizationDirectory()
+                                .getOrganizationList()) {
+
+                    if (org.getName().contains(
+                            "Regional Delivery Dispatch")) {
+                        return org;
+                    }
+                }
+            }
+        }
+    }
+
+    return null;
+}
+    
     private void refreshAll() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+       displayedModels.clear();
+    displayedUnits.clear();
+
+    DefaultTableModel modelTable =
+            (DefaultTableModel) jTable1.getModel();
+
+    DefaultTableModel unitTable =
+            (DefaultTableModel) jTable2.getModel();
+
+    modelTable.setRowCount(0);
+    unitTable.setRowCount(0);
+
+    for (EquipmentModel model :
+            enterprise.getEquipmentCatalog()
+                    .getModelList()) {
+
+        displayedModels.add(model);
+
+        int totalUnits = 0;
+        int activeUnits = 0;
+
+        for (EquipmentUnit unit :
+                enterprise.getUnitInventory()) {
+
+            if (unit.getModel() == model) {
+                totalUnits++;
+
+                if (!"Inactive".equalsIgnoreCase(
+                        unit.getCurrentCondition())) {
+                    activeUnits++;
+                }
+            }
+        }
+
+        modelTable.addRow(new Object[]{
+            model.getModelId(),
+            model.getModelName(),
+            model.getSupplierName(),
+            model.getCategoryName(),
+            String.format(
+                "$%.2f per day",
+                model.getDailyRentalPrice()
+            ),
+            totalUnits,
+            activeUnits > 0 ? "Active" : "Inactive"
+        });
+    }
+
+    for (EquipmentUnit unit :
+            enterprise.getUnitInventory()) {
+
+        displayedUnits.add(unit);
+
+        String status =
+                unit.getCurrentCondition();
+
+        String availability =
+                unit.isAvailable()
+                ? "Available"
+                : "Unavailable";
+
+        unitTable.addRow(new Object[]{
+            unit.getSerialNumber(),
+            unit.getModel().getModelName(),
+            unit.getSerialNumber(),
+            status,
+            availability,
+            "Not Scheduled"
+        });
+    }
+
     }
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnAdd;
+    private javax.swing.JButton btnBack;
+    private javax.swing.JButton btnDeactive;
+    private javax.swing.JButton btnscheduleDelivery;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JScrollPane jScrollPane2;
+    private javax.swing.JTable jTable1;
+    private javax.swing.JTable jTable2;
     // End of variables declaration//GEN-END:variables
 }

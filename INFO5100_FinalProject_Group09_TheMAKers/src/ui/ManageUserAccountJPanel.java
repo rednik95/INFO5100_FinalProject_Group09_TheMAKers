@@ -41,13 +41,17 @@ public class ManageUserAccountJPanel extends javax.swing.JPanel {
      * Creates new form ManageUserAccountJPanel
      */
     public ManageUserAccountJPanel(JPanel container,Enterprise enterprise,EcoSystem system) {
+        
+       
         this.container = container;
         this.enterprise = enterprise;
         this.system = system;
+        
+        initComponents();
         setupUI();
         populateOrganizations();
         refreshForOrganization();
-        initComponents();
+        
     }
     
      private void setupUI() {
