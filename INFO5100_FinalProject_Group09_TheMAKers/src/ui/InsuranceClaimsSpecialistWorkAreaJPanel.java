@@ -5,18 +5,29 @@
 package ui;
 
 import business.EcoSystem;
+import business.domain.CustomerProfile;
+import business.domain.EquipmentUnit;
 import business.enterprise.Enterprise;
 import business.enterprise.LogisticsAndInsuranceEnterprise;
 import business.organization.Organization;
 import business.useraccount.UserAccount;
+import business.workqueue.EquipmentDamageClaimWorkRequest;
+import business.workqueue.WellnessSubsidyClaimWorkRequest;
+import business.workqueue.WorkRequest;
+
+import java.awt.CardLayout;
+import java.util.ArrayList;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.table.DefaultTableModel;
+import java.util.Date;
 
 /**
  * @desc Role 8: Insurance Claims Specialist WorkArea (Logistics & Wellness
  * Protection Enterprise - Org 6). Adjudicates WR5 Equipment Damage Claims and
  * WR6 Member Corporate Wellness Subsidy Claims.
  *
- * @author Kinder
+ * @author Mayu
  */
 public class InsuranceClaimsSpecialistWorkAreaJPanel extends javax.swing.JPanel {
 
@@ -24,6 +35,8 @@ public class InsuranceClaimsSpecialistWorkAreaJPanel extends javax.swing.JPanel 
     private UserAccount account;
     private Organization organization;
     private LogisticsAndInsuranceEnterprise enterprise;
+    
+    private ArrayList<WorkRequest> displayedClaims = new ArrayList<>();
 
     public InsuranceClaimsSpecialistWorkAreaJPanel(JPanel container, UserAccount acc, Organization org, Enterprise ent, EcoSystem sys) {
         this.container = container;
@@ -32,7 +45,102 @@ public class InsuranceClaimsSpecialistWorkAreaJPanel extends javax.swing.JPanel 
         this.enterprise = (LogisticsAndInsuranceEnterprise) ent;
         initComponents();
         refreshAll();
+        
+        jTable1.getSelectionModel()
+        .addListSelectionListener(event -> {
+
+    if (!event.getValueIsAdjusting()) {
+        displaySelectedClaim();
     }
+});
+    }
+    
+    private void displaySelectedClaim() {
+
+    int selectedRow =
+            jTable1.getSelectedRow();
+
+    if (selectedRow < 0
+            || selectedRow >= displayedClaims.size()) {
+
+        jTextField1.setText("");
+        return;
+    }
+
+    WorkRequest request =
+            displayedClaims.get(selectedRow);
+
+    if (request instanceof EquipmentDamageClaimWorkRequest) {
+
+        EquipmentDamageClaimWorkRequest claim =
+                (EquipmentDamageClaimWorkRequest) request;
+
+        EquipmentUnit unit =
+                claim.getDamagedUnit();
+
+        String equipment =
+                unit == null
+                ? "Unknown equipment"
+                : unit.getSerialNumber();
+
+        jTextField1.setText(
+            "Request: " + claim.getRequestId()
+            + " | Type: Equipment Damage"
+            + " | Equipment: " + equipment
+            + " | Description: "
+            + claim.getDamageDescription()
+            + " | Estimated repair: "
+            + String.format(
+                "$%.2f",
+                claim.getRepairCostEstimate()
+            )
+            + " | Status: " + claim.getStatus()
+        );
+    }
+
+    if (request instanceof WellnessSubsidyClaimWorkRequest) {
+
+        WellnessSubsidyClaimWorkRequest claim =
+                (WellnessSubsidyClaimWorkRequest) request;
+
+        CustomerProfile member =
+                claim.getMember();
+
+        String memberName =
+                member == null
+                ? "Unknown member"
+                : member.getFullName();
+
+        jTextField1.setText(
+            "Request: " + claim.getRequestId()
+            + " | Type: Wellness Subsidy"
+            + " | Member: " + memberName
+            + " | Policy: "
+            + claim.getInsurancePolicyNumber()
+            + " | Requested amount: "
+            + String.format(
+                "$%.2f",
+                claim.getRequestedSubsidyAmount()
+            )
+            + " | Status: " + claim.getStatus()
+        );
+    }
+    }
+    
+    private WorkRequest getSelectedClaim() {
+
+    int selectedRow =
+            jTable1.getSelectedRow();
+
+    if (selectedRow < 0
+            || selectedRow >= displayedClaims.size()) {
+
+        return null;
+    }
+
+    return displayedClaims.get(selectedRow);
+
+}
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -43,23 +151,362 @@ public class InsuranceClaimsSpecialistWorkAreaJPanel extends javax.swing.JPanel 
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        jLabel1 = new javax.swing.JLabel();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        jTable1 = new javax.swing.JTable();
+        jScrollBar1 = new javax.swing.JScrollBar();
+        jLabel2 = new javax.swing.JLabel();
+        jTextField1 = new javax.swing.JTextField();
+        jScrollBar2 = new javax.swing.JScrollBar();
+        btnApprove = new javax.swing.JButton();
+        btnReject = new javax.swing.JButton();
+        btnRefresh = new javax.swing.JButton();
+        btnBack = new javax.swing.JButton();
+        jLabel3 = new javax.swing.JLabel();
+
+        jLabel1.setText("Claims Waiting for Review");
+
+        jTable1.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null, null},
+                {null, null, null, null, null},
+                {null, null, null, null, null},
+                {null, null, null, null, null}
+            },
+            new String [] {
+                "Request ID", "Claim Type", "Member/Equipment", "Amount", "Status"
+            }
+        ));
+        jScrollPane1.setViewportView(jTable1);
+
+        jLabel2.setText("Claim Details");
+
+        jTextField1.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jTextField1ActionPerformed(evt);
+            }
+        });
+
+        btnApprove.setText("Approve");
+        btnApprove.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnApproveActionPerformed(evt);
+            }
+        });
+
+        btnReject.setText("Reject");
+        btnReject.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnRejectActionPerformed(evt);
+            }
+        });
+
+        btnRefresh.setText("Refresh");
+        btnRefresh.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnRefreshActionPerformed(evt);
+            }
+        });
+
+        btnBack.setText("Back");
+        btnBack.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnBackActionPerformed(evt);
+            }
+        });
+
+        jLabel3.setFont(new java.awt.Font("Helvetica Neue", 1, 14)); // NOI18N
+        jLabel3.setText("Insurance Claim Specialist");
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addContainerGap()
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addGroup(layout.createSequentialGroup()
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                                    .addGroup(layout.createSequentialGroup()
+                                        .addComponent(btnBack)
+                                        .addGap(311, 311, 311)
+                                        .addComponent(btnApprove)
+                                        .addGap(18, 18, 18)
+                                        .addComponent(btnReject)
+                                        .addGap(31, 31, 31)
+                                        .addComponent(btnRefresh))
+                                    .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 655, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                .addComponent(jScrollBar2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 692, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jScrollBar1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(27, 27, 27)
+                        .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 96, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(22, 22, 22)
+                        .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 179, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(255, 255, 255)
+                        .addComponent(jLabel3)))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(148, 148, 148)
+                        .addComponent(jScrollBar1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(83, 83, 83))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                        .addContainerGap()
+                        .addComponent(jLabel3)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 23, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 179, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(18, 18, 18)))
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 23, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 116, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(6, 6, 6))
+                    .addComponent(jScrollBar2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 29, Short.MAX_VALUE)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnApprove)
+                    .addComponent(btnRefresh)
+                    .addComponent(btnReject)
+                    .addComponent(btnBack))
+                .addGap(16, 16, 16))
         );
     }// </editor-fold>//GEN-END:initComponents
 
+    private void jTextField1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField1ActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_jTextField1ActionPerformed
+
+    private void btnBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackActionPerformed
+        // TODO add your handling code here:
+     if (container != null
+            && container.getLayout()
+                    instanceof CardLayout) {
+
+        CardLayout layout =
+                (CardLayout) container.getLayout();
+
+        layout.previous(container);
+     }
+    }//GEN-LAST:event_btnBackActionPerformed
+
+    private void btnApproveActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnApproveActionPerformed
+        // TODO add your handling code here:
+WorkRequest request =
+            getSelectedClaim();
+
+    if (request == null) {
+        JOptionPane.showMessageDialog(
+                this,
+                "Please select a claim first.",
+                "No Claim Selected",
+                JOptionPane.WARNING_MESSAGE
+        );
+        return;
+    }
+
+    if (request instanceof EquipmentDamageClaimWorkRequest) {
+
+        EquipmentDamageClaimWorkRequest claim =
+                (EquipmentDamageClaimWorkRequest) request;
+
+        claim.setClaimApproved(true);
+        claim.setApprovedPayoutAmount(
+                claim.getRepairCostEstimate()
+        );
+        claim.setStatus("Settled");
+        claim.setResolveDate(new Date());
+
+        enterprise.addApprovedClaimPayout(
+                claim.getApprovedPayoutAmount()
+        );
+    }
+
+    if (request instanceof WellnessSubsidyClaimWorkRequest) {
+
+        WellnessSubsidyClaimWorkRequest claim =
+                (WellnessSubsidyClaimWorkRequest) request;
+
+        claim.setPolicyVerified(true);
+        claim.setApprovedSubsidyRate(0.25f);
+        claim.setStatus("Rebate Applied");
+        claim.setResolveDate(new Date());
+    }
+
+    JOptionPane.showMessageDialog(
+            this,
+            "Claim approved successfully.",
+            "Success",
+            JOptionPane.INFORMATION_MESSAGE
+    );
+
+    refreshAll();
+    jTextField1.setText("");
+
+    }//GEN-LAST:event_btnApproveActionPerformed
+
+    private void btnRejectActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRejectActionPerformed
+        // TODO add your handling code here:
+     WorkRequest request =
+            getSelectedClaim();
+
+    if (request == null) {
+        JOptionPane.showMessageDialog(
+                this,
+                "Please select a claim first.",
+                "No Claim Selected",
+                JOptionPane.WARNING_MESSAGE
+        );
+        return;
+    }
+
+    if (request instanceof EquipmentDamageClaimWorkRequest) {
+
+        EquipmentDamageClaimWorkRequest claim =
+                (EquipmentDamageClaimWorkRequest) request;
+
+        claim.setClaimApproved(false);
+        claim.setApprovedPayoutAmount(0.0);
+        claim.setStatus("Rejected");
+        claim.setResolveDate(new Date());
+    }
+
+    if (request instanceof WellnessSubsidyClaimWorkRequest) {
+
+        WellnessSubsidyClaimWorkRequest claim =
+                (WellnessSubsidyClaimWorkRequest) request;
+
+        claim.setPolicyVerified(false);
+        claim.setApprovedSubsidyRate(0.0f);
+        claim.setStatus("Rejected");
+        claim.setResolveDate(new Date());
+    }
+
+    JOptionPane.showMessageDialog(
+            this,
+            "Claim rejected.",
+            "Claim Rejected",
+            JOptionPane.INFORMATION_MESSAGE
+    );
+
+    refreshAll();
+    jTextField1.setText("");
+
+    }//GEN-LAST:event_btnRejectActionPerformed
+
+    private void btnRefreshActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefreshActionPerformed
+        // TODO add your handling code here:
+
+    refreshAll();
+    jTextField1.setText("");
+
+    JOptionPane.showMessageDialog(
+        this,
+        "Claims refreshed.", "Refresh",
+        JOptionPane.INFORMATION_MESSAGE
+);
+    
+
+
+    }//GEN-LAST:event_btnRefreshActionPerformed
+
     private void refreshAll() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        
+    displayedClaims.clear();
+
+    DefaultTableModel model =
+            (DefaultTableModel) jTable1.getModel();
+
+    model.setRowCount(0);
+
+    for (WorkRequest request :
+            organization.getWorkQueue()
+                    .getWorkRequestList()) {
+
+        if (request instanceof EquipmentDamageClaimWorkRequest) {
+
+            EquipmentDamageClaimWorkRequest claim =
+                    (EquipmentDamageClaimWorkRequest) request;
+
+            displayedClaims.add(claim);
+
+            EquipmentUnit unit =
+                    claim.getDamagedUnit();
+
+            String equipmentName =
+                    unit == null
+                    ? "Unknown equipment"
+                    : unit.getSerialNumber();
+
+            model.addRow(new Object[]{
+                claim.getRequestId(),
+                "Equipment Damage",
+                equipmentName,
+                String.format(
+                    "$%.2f",
+                    claim.getRepairCostEstimate()
+                ),
+                claim.getStatus()
+            });
+}
+
+        if (request instanceof WellnessSubsidyClaimWorkRequest) {
+
+            WellnessSubsidyClaimWorkRequest claim =
+                    (WellnessSubsidyClaimWorkRequest) request;
+
+            displayedClaims.add(claim);
+
+            CustomerProfile member =
+                    claim.getMember();
+
+            String memberName =
+                    member == null
+                    ? "Unknown member"
+                    : member.getFullName();
+
+            model.addRow(new Object[]{
+                claim.getRequestId(),
+                "Wellness Subsidy",
+                memberName,
+                String.format(
+                    "$%.2f",
+                    claim.getRequestedSubsidyAmount()
+                ),
+                claim.getStatus()
+            });
+        
+    }
+}
     }
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnApprove;
+    private javax.swing.JButton btnBack;
+    private javax.swing.JButton btnRefresh;
+    private javax.swing.JButton btnReject;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JScrollBar jScrollBar1;
+    private javax.swing.JScrollBar jScrollBar2;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JTable jTable1;
+    private javax.swing.JTextField jTextField1;
     // End of variables declaration//GEN-END:variables
 }
