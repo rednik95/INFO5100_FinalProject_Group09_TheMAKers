@@ -10,13 +10,19 @@ import business.enterprise.GoodLifeFitnessEnterprise;
 import business.organization.Organization;
 import business.useraccount.UserAccount;
 import javax.swing.JPanel;
+import business.domain.CustomerProfile;
+import java.util.ArrayList;
+import javax.swing.table.DefaultTableModel;
+import javax.swing.JOptionPane;
+import business.workqueue.WellnessSubsidyClaimWorkRequest;
+import business.workqueue.FitnessAssessmentWorkRequest;
 
 /**
  * @desc Role 1: Membership Advisor WorkArea (GoodLife Fitness Club Enterprise - Org
  * 1). Handles customer registration, soft-deletes, WR1 Fitness Assessments, and
  * WR6 Wellness Subsidies.
  * 
- * @author Kinder
+ * @author Mayu
  */
 public class MembershipAdvisorWorkAreaJPanel extends javax.swing.JPanel {
 
@@ -25,6 +31,9 @@ public class MembershipAdvisorWorkAreaJPanel extends javax.swing.JPanel {
     private Organization organization;
     private GoodLifeFitnessEnterprise enterprise;
     private EcoSystem system;
+    
+    private ArrayList<CustomerProfile> displayedCustomers =
+        new ArrayList<>();
 
     public MembershipAdvisorWorkAreaJPanel(JPanel container, UserAccount acc, Organization org, Enterprise ent, EcoSystem sys) {
         this.container = container;
@@ -45,23 +54,481 @@ public class MembershipAdvisorWorkAreaJPanel extends javax.swing.JPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        jLabel1 = new javax.swing.JLabel();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        jTable1 = new javax.swing.JTable();
+        btnDeactivateCustomer = new javax.swing.JButton();
+        btnCreateWellnessSubsidy = new javax.swing.JButton();
+        btnCreateFitnessAssessment = new javax.swing.JButton();
+        btnBack = new javax.swing.JButton();
+        btnAddCustomer = new javax.swing.JButton();
+
+        jLabel1.setText("Membership Advisor Work Area");
+
+        jTable1.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null}
+            },
+            new String [] {
+                "Customer ID", "Full Name", "Email", "Age", "Subscription Plan", "Status", "Total Rentals"
+            }
+        ));
+        jScrollPane1.setViewportView(jTable1);
+
+        btnDeactivateCustomer.setText("Deactivate Customer");
+        btnDeactivateCustomer.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnDeactivateCustomerActionPerformed(evt);
+            }
+        });
+
+        btnCreateWellnessSubsidy.setText("\tCreate Wellness Subsidy");
+        btnCreateWellnessSubsidy.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnCreateWellnessSubsidyActionPerformed(evt);
+            }
+        });
+
+        btnCreateFitnessAssessment.setText("Create Fitness Assessment");
+        btnCreateFitnessAssessment.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnCreateFitnessAssessmentActionPerformed(evt);
+            }
+        });
+
+        btnBack.setText("Back");
+        btnBack.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnBackActionPerformed(evt);
+            }
+        });
+
+        btnAddCustomer.setText("Add Customer");
+        btnAddCustomer.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnAddCustomerActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jScrollPane1)
+                .addContainerGap())
+            .addGroup(layout.createSequentialGroup()
+                .addGap(43, 43, 43)
+                .addComponent(jLabel1)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                .addGap(20, 31, Short.MAX_VALUE)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(btnBack)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(btnDeactivateCustomer)
+                        .addGap(47, 47, 47)
+                        .addComponent(btnCreateFitnessAssessment)
+                        .addGap(29, 29, 29)
+                        .addComponent(btnCreateWellnessSubsidy)))
+                .addGap(14, 14, 14))
+            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                    .addContainerGap(506, Short.MAX_VALUE)
+                    .addComponent(btnAddCustomer)
+                    .addGap(24, 24, 24)))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(30, 30, 30)
+                .addComponent(jLabel1)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 37, Short.MAX_VALUE)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 243, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnCreateWellnessSubsidy)
+                    .addComponent(btnCreateFitnessAssessment)
+                    .addComponent(btnDeactivateCustomer))
+                .addGap(45, 45, 45)
+                .addComponent(btnBack)
+                .addGap(47, 47, 47))
+            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(layout.createSequentialGroup()
+                    .addGap(53, 53, 53)
+                    .addComponent(btnAddCustomer)
+                    .addContainerGap(407, Short.MAX_VALUE)))
         );
     }// </editor-fold>//GEN-END:initComponents
 
-    private void refreshAll() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    private void btnDeactivateCustomerActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeactivateCustomerActionPerformed
+        // TODO add your handling code here:
+        int selectedRow = jTable1.getSelectedRow();
+
+    if (selectedRow < 0) {
+        JOptionPane.showMessageDialog(
+                this,
+                "Please select a customer first.",
+                "No Customer Selected",
+                JOptionPane.WARNING_MESSAGE
+        );
+        return;
     }
 
+    CustomerProfile customer =
+            displayedCustomers.get(selectedRow);
 
+    int confirm = JOptionPane.showConfirmDialog(
+            this,
+            "Deactivate " + customer.getFullName() + "?",
+            "Confirm Deactivation",
+            JOptionPane.YES_NO_OPTION
+    );
+
+    if (confirm != JOptionPane.YES_OPTION) {
+        return;
+    }
+
+    customer.deactivateCustomer();
+
+    JOptionPane.showMessageDialog(
+            this,
+            "Customer deactivated successfully.",
+            "Success",
+            JOptionPane.INFORMATION_MESSAGE
+    );
+
+    refreshAll();
+    }//GEN-LAST:event_btnDeactivateCustomerActionPerformed
+
+    private void btnBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackActionPerformed
+        // TODO add your handling code here:
+        if (container != null
+            && container.getLayout()
+                    instanceof java.awt.CardLayout) {
+
+        java.awt.CardLayout layout =
+                (java.awt.CardLayout) container.getLayout();
+
+        layout.previous(container);
+        }
+    }//GEN-LAST:event_btnBackActionPerformed
+
+    private void btnAddCustomerActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddCustomerActionPerformed
+        // TODO add your handling code here:
+   
+    String name = JOptionPane.showInputDialog(
+            this,
+            "Enter customer full name:"
+    );
+
+    if (name == null || name.trim().isEmpty()) {
+        return;
+    }
+
+    String email = JOptionPane.showInputDialog(
+            this,
+            "Enter customer email:"
+    );
+
+    if (email == null || email.trim().isEmpty()) {
+        return;
+    }
+
+    String ageText = JOptionPane.showInputDialog(
+            this,
+            "Enter customer age:"
+    );
+
+    int age;
+
+    try {
+        age = Integer.parseInt(ageText.trim());
+
+        if (age <= 0) {
+            throw new NumberFormatException();
+        }
+
+    } catch (Exception ex) {
+        JOptionPane.showMessageDialog(
+                this,
+                "Please enter a valid age.",
+                "Invalid Age",
+                JOptionPane.WARNING_MESSAGE
+        );
+        return;
+    }
+
+    if (enterprise.getSubscriptionCatalog().isEmpty()) {
+        JOptionPane.showMessageDialog(
+                this,
+                "No subscription plans are available.",
+                "Error",
+                JOptionPane.ERROR_MESSAGE
+        );
+        return;
+    }
+
+    Object[] plans =
+            enterprise.getSubscriptionCatalog().toArray();
+
+    Object selectedPlan = JOptionPane.showInputDialog(
+            this,
+            "Select subscription plan:",
+            "Subscription Plan",
+            JOptionPane.QUESTION_MESSAGE,
+            null,
+            plans,
+            plans[0]
+    );
+
+    if (selectedPlan == null) {
+        return;
+    }
+
+    CustomerProfile customer =
+            new CustomerProfile(
+                    name.trim(),
+                    email.trim(),
+                    age,
+                    (business.domain.SubscriptionPlan) selectedPlan
+            );
+
+    enterprise.getCustomerDirectory().add(customer);
+
+    JOptionPane.showMessageDialog(
+            this,
+            "Customer added successfully.",
+            "Success",
+            JOptionPane.INFORMATION_MESSAGE
+    );
+
+    refreshAll();
+    
+    }//GEN-LAST:event_btnAddCustomerActionPerformed
+
+    private void btnCreateFitnessAssessmentActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCreateFitnessAssessmentActionPerformed
+        // TODO add your handling code here:
+          int selectedRow = jTable1.getSelectedRow();
+
+    if (selectedRow < 0) {
+        JOptionPane.showMessageDialog(
+                this,
+                "Please select a customer first.",
+                "No Customer Selected",
+                JOptionPane.WARNING_MESSAGE
+        );
+        return;
+    }
+
+    CustomerProfile customer =
+            displayedCustomers.get(selectedRow);
+
+    String goal = JOptionPane.showInputDialog(
+            this,
+            "Enter the customer's fitness goal:"
+    );
+
+    if (goal == null || goal.trim().isEmpty()) {
+        return;
+    }
+
+    String category = JOptionPane.showInputDialog(
+            this,
+            "Enter recommended equipment category:"
+    );
+
+    if (category == null || category.trim().isEmpty()) {
+        return;
+    }
+
+    String hoursText = JOptionPane.showInputDialog(
+            this,
+            "Enter weekly target hours:"
+    );
+
+    int hours;
+
+    try {
+        hours = Integer.parseInt(hoursText.trim());
+
+        if (hours <= 0) {
+            throw new NumberFormatException();
+        }
+
+    } catch (Exception ex) {
+        JOptionPane.showMessageDialog(
+                this,
+                "Please enter valid weekly hours.",
+                "Invalid Hours",
+                JOptionPane.WARNING_MESSAGE
+        );
+        return;
+    }
+
+    FitnessAssessmentWorkRequest request =
+            new FitnessAssessmentWorkRequest();
+
+    request.setCustomer(customer);
+    request.setFitnessGoal(goal.trim());
+    request.setRecommendedEquipmentCategory(
+            category.trim()
+    );
+    request.setWeeklyTargetHours(hours);
+    request.setSender(account);
+    request.setStatus("Requested");
+    request.setMessage(
+            "Fitness assessment for "
+            + customer.getFullName()
+    );
+
+    organization.getWorkQueue()
+            .getWorkRequestList()
+            .add(request);
+
+    account.getWorkQueue()
+            .getWorkRequestList()
+            .add(request);
+
+    JOptionPane.showMessageDialog(
+            this,
+            "Fitness assessment created successfully.",
+            "Success",
+            JOptionPane.INFORMATION_MESSAGE
+    );
+    }//GEN-LAST:event_btnCreateFitnessAssessmentActionPerformed
+
+    private void btnCreateWellnessSubsidyActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCreateWellnessSubsidyActionPerformed
+        // TODO add your handling code here:
+         int selectedRow = jTable1.getSelectedRow();
+
+    if (selectedRow < 0) {
+        JOptionPane.showMessageDialog(
+                this,
+                "Please select a customer first.",
+                "No Customer Selected",
+                JOptionPane.WARNING_MESSAGE
+        );
+        return;
+    }
+
+    CustomerProfile customer =
+            displayedCustomers.get(selectedRow);
+
+    String policyNumber = JOptionPane.showInputDialog(
+            this,
+            "Enter insurance policy number:"
+    );
+
+    if (policyNumber == null
+            || policyNumber.trim().isEmpty()) {
+        return;
+    }
+
+    String amountText = JOptionPane.showInputDialog(
+            this,
+            "Enter requested subsidy amount:"
+    );
+
+    double amount;
+
+    try {
+        amount = Double.parseDouble(amountText.trim());
+
+        if (amount <= 0) {
+            throw new NumberFormatException();
+        }
+
+    } catch (Exception ex) {
+        JOptionPane.showMessageDialog(
+                this,
+                "Please enter a valid subsidy amount.",
+                "Invalid Amount",
+                JOptionPane.WARNING_MESSAGE
+        );
+        return;
+    }
+
+    WellnessSubsidyClaimWorkRequest request =
+            new WellnessSubsidyClaimWorkRequest();
+
+    request.setMember(customer);
+    request.setInsurancePolicyNumber(
+            policyNumber.trim()
+    );
+    request.setRequestedSubsidyAmount(amount);
+    request.setApprovedSubsidyRate(0.0f);
+    request.setPolicyVerified(false);
+    request.setSender(account);
+    request.setStatus("Requested");
+    request.setMessage(
+            "Wellness subsidy claim for "
+            + customer.getFullName()
+    );
+
+    organization.getWorkQueue()
+            .getWorkRequestList()
+            .add(request);
+
+    account.getWorkQueue()
+            .getWorkRequestList()
+            .add(request);
+
+    JOptionPane.showMessageDialog(
+            this,
+            "Wellness subsidy request created successfully.",
+            "Success",
+            JOptionPane.INFORMATION_MESSAGE
+    );
+        
+    }//GEN-LAST:event_btnCreateWellnessSubsidyActionPerformed
+
+    private void refreshAll() {
+          displayedCustomers.clear();
+
+    DefaultTableModel tableModel =
+            (DefaultTableModel) jTable1.getModel();
+
+    tableModel.setRowCount(0);
+
+    for (CustomerProfile customer
+            : enterprise.getCustomerDirectory()) {
+
+        displayedCustomers.add(customer);
+
+        String planName = "";
+
+        if (customer.getActivePlan() != null) {
+            planName =
+                    customer.getActivePlan().getPlanName();
+    }
+
+     
+
+        tableModel.addRow(new Object[]{
+            customer.getCustomerId(),
+            customer.getFullName(),
+            customer.getEmail(),
+            customer.getAge(),
+            planName,
+            customer.getStatus(),
+            customer.getTotalRentalsCount()
+        });
+    }
+}
+    
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnAddCustomer;
+    private javax.swing.JButton btnBack;
+    private javax.swing.JButton btnCreateFitnessAssessment;
+    private javax.swing.JButton btnCreateWellnessSubsidy;
+    private javax.swing.JButton btnDeactivateCustomer;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JTable jTable1;
     // End of variables declaration//GEN-END:variables
 }
