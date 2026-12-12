@@ -59,8 +59,7 @@ private void configureTableAndListeners() {
             }
         });
 
-        btnProcess.addActionListener(evt -> btnProcessActionPerformed(evt));
-        btnBack.addActionListener(evt -> btnBackActionPerformed(evt));
+     
         setDetailFieldsEditable(false);
     }
 
@@ -416,7 +415,54 @@ private void configureTableAndListeners() {
     }//GEN-LAST:event_btnBackActionPerformed
 
     private void refreshAll() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+       displayedDeliveries.clear();
+
+    DefaultTableModel tableModel =
+            (DefaultTableModel) jTable1.getModel();
+
+    tableModel.setRowCount(0);
+    clearDetailFields();
+
+    for (WorkRequest workRequest
+            : organization.getWorkQueue()
+                    .getWorkRequestList()) {
+
+        if (workRequest
+                instanceof DeliveryAppointmentWorkRequest) {
+
+            DeliveryAppointmentWorkRequest request =
+                    (DeliveryAppointmentWorkRequest)
+                            workRequest;
+
+            displayedDeliveries.add(request);
+
+            String unitName = "";
+
+            if (request.getAssignedUnit() != null) {
+                unitName =
+                        request.getAssignedUnit()
+                                .getSerialNumber();
+            }
+
+            String senderName = request.getSender() == null
+                    ? ""
+                    : request.getSender().toString();
+
+            String receiverName = request.getReceiver() == null
+                    ? ""
+                    : request.getReceiver().toString();
+
+            tableModel.addRow(new Object[]{
+                request.getRequestDate(),
+                unitName,
+                request.getAppointmentType(),
+                request.getPostalCode(),
+                senderName,
+                receiverName,
+                request.getStatus()
+            });
+        }
+    }
     }
 
 

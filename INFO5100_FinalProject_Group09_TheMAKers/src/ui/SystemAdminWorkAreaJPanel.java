@@ -10,6 +10,7 @@ import business.enterprise.Enterprise;
 import business.network.Network;
 import business.useraccount.UserAccount;
 import business.util.AppValidator;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 
 /**
@@ -25,6 +26,9 @@ public class SystemAdminWorkAreaJPanel extends javax.swing.JPanel {
         this.container = container;
         this.system = system;
         initComponents();
+        btnBack.addActionListener(
+        e -> backAction()
+);
         refreshAll();
     }
 
@@ -37,23 +41,352 @@ public class SystemAdminWorkAreaJPanel extends javax.swing.JPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        jLabel1 = new javax.swing.JLabel();
+        btnManageNetworks = new javax.swing.JButton();
+        btnManageEnterpriseAdmins = new javax.swing.JButton();
+        btnManageEnterprises = new javax.swing.JButton();
+        btnBack = new javax.swing.JButton();
+
+        jLabel1.setFont(new java.awt.Font("Helvetica Neue", 1, 14)); // NOI18N
+        jLabel1.setText("System Administrator Work Area");
+
+        btnManageNetworks.setText("Manage Networks");
+        btnManageNetworks.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnManageNetworksActionPerformed(evt);
+            }
+        });
+
+        btnManageEnterpriseAdmins.setText("Manage Enterprise Admins");
+        btnManageEnterpriseAdmins.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnManageEnterpriseAdminsActionPerformed(evt);
+            }
+        });
+
+        btnManageEnterprises.setText("Manage Enterprises");
+        btnManageEnterprises.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnManageEnterprisesActionPerformed(evt);
+            }
+        });
+
+        btnBack.setText("Back");
+        btnBack.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnBackActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(62, 62, 62)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(btnManageEnterprises)
+                    .addComponent(btnManageEnterpriseAdmins)
+                    .addComponent(btnManageNetworks)
+                    .addComponent(jLabel1))
+                .addContainerGap(339, Short.MAX_VALUE))
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(btnBack)
+                .addGap(91, 91, 91))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(32, 32, 32)
+                .addComponent(jLabel1)
+                .addGap(34, 34, 34)
+                .addComponent(btnManageNetworks)
+                .addGap(64, 64, 64)
+                .addComponent(btnManageEnterprises)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 69, Short.MAX_VALUE)
+                .addComponent(btnManageEnterpriseAdmins)
+                .addGap(47, 47, 47)
+                .addComponent(btnBack)
+                .addGap(64, 64, 64))
         );
     }// </editor-fold>//GEN-END:initComponents
 
+    private void btnManageNetworksActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnManageNetworksActionPerformed
+        // TODO add your handling code here:
+        StringBuilder networks = new StringBuilder(
+            "Existing Networks:\n\n"
+    );
+
+    if (system.getNetworkList().isEmpty()) {
+        networks.append("No networks found.\n");
+    } else {
+        for (Network network : system.getNetworkList()) {
+            networks.append("- ")
+                    .append(network.getName())
+                    .append("\n");
+        }
+    }
+
+    networks.append(
+            "\nEnter a new network name to create one."
+    );
+
+    String name = JOptionPane.showInputDialog(
+            this,
+            networks.toString(),
+            "Manage Networks",
+            JOptionPane.QUESTION_MESSAGE
+    );
+
+    if (name == null || name.trim().isEmpty()) {
+        return;
+    }
+
+    system.createAndAddNetwork(name.trim());
+
+    JOptionPane.showMessageDialog(
+            this,
+            "Network created successfully.",
+            "Success",
+            JOptionPane.INFORMATION_MESSAGE
+    );
+    }//GEN-LAST:event_btnManageNetworksActionPerformed
+
+    private void btnManageEnterpriseAdminsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnManageEnterpriseAdminsActionPerformed
+        // TODO add your handling code here:
+         if (system.getNetworkList().isEmpty()) {
+        JOptionPane.showMessageDialog(
+                this,
+                "Create a network first.",
+                "No Network",
+                JOptionPane.WARNING_MESSAGE
+        );
+        return;
+    }
+
+    Network selectedNetwork =
+            (Network) JOptionPane.showInputDialog(
+                    this,
+                    "Select a network:",
+                    "Manage Enterprises",
+                    JOptionPane.QUESTION_MESSAGE,
+                    null,
+                    system.getNetworkList().toArray(),
+                    system.getNetworkList().get(0)
+            );
+
+    if (selectedNetwork == null) {
+        return;
+    }
+
+    String name = JOptionPane.showInputDialog(
+            this,
+            "Enter enterprise name:"
+    );
+
+    if (name == null || name.trim().isEmpty()) {
+        return;
+    }
+
+    Enterprise.EnterpriseType selectedType =
+            (Enterprise.EnterpriseType) JOptionPane.showInputDialog(
+                    this,
+                    "Select enterprise type:",
+                    "Enterprise Type",
+                    JOptionPane.QUESTION_MESSAGE,
+                    null,
+                    Enterprise.EnterpriseType.values(),
+                    Enterprise.EnterpriseType.values()[0]
+            );
+
+    if (selectedType == null) {
+        return;
+    }
+
+    selectedNetwork.getEnterpriseDirectory()
+            .createAndAddEnterprise(
+                    name.trim(),
+                    selectedType
+            );
+
+    JOptionPane.showMessageDialog(
+            this,
+            "Enterprise created successfully.",
+            "Success",
+            JOptionPane.INFORMATION_MESSAGE
+    );
+    }//GEN-LAST:event_btnManageEnterpriseAdminsActionPerformed
+
+    private void btnManageEnterprisesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnManageEnterprisesActionPerformed
+        // TODO add your handling code here:
+         if (system.getNetworkList().isEmpty()) {
+        JOptionPane.showMessageDialog(
+                this,
+                "Create a network first.",
+                "No Network",
+                JOptionPane.WARNING_MESSAGE
+        );
+        return;
+    }
+
+    Network selectedNetwork =
+            (Network) JOptionPane.showInputDialog(
+                    this,
+                    "Select a network:",
+                    "Enterprise Admin",
+                    JOptionPane.QUESTION_MESSAGE,
+                    null,
+                    system.getNetworkList().toArray(),
+                    system.getNetworkList().get(0)
+            );
+
+    if (selectedNetwork == null) {
+        return;
+    }
+
+    if (selectedNetwork.getEnterpriseDirectory()
+            .getEnterpriseList().isEmpty()) {
+
+        JOptionPane.showMessageDialog(
+                this,
+                "Create an enterprise first.",
+                "No Enterprise",
+                JOptionPane.WARNING_MESSAGE
+        );
+        return;
+    }
+
+    Enterprise selectedEnterprise =
+            (Enterprise) JOptionPane.showInputDialog(
+                    this,
+                    "Select an enterprise:",
+                    "Enterprise Admin",
+                    JOptionPane.QUESTION_MESSAGE,
+                    null,
+                    selectedNetwork.getEnterpriseDirectory()
+                            .getEnterpriseList()
+                            .toArray(),
+                    selectedNetwork.getEnterpriseDirectory()
+                            .getEnterpriseList()
+                            .get(0)
+            );
+
+    if (selectedEnterprise == null) {
+        return;
+    }
+
+    String employeeName = JOptionPane.showInputDialog(
+            this,
+            "Enter administrator name:"
+    );
+
+    if (employeeName == null
+            || employeeName.trim().isEmpty()) {
+        return;
+    }
+
+    String email = JOptionPane.showInputDialog(
+            this,
+            "Enter administrator email:"
+    );
+
+    if (email == null || email.trim().isEmpty()) {
+        return;
+    }
+
+    String username = JOptionPane.showInputDialog(
+            this,
+            "Enter administrator username:"
+    );
+
+    if (username == null || username.trim().isEmpty()) {
+        return;
+    }
+
+    if (!system.checkIfUserIsUnique(username.trim())) {
+        JOptionPane.showMessageDialog(
+                this,
+                "That username already exists.",
+                "Duplicate Username",
+                JOptionPane.WARNING_MESSAGE
+        );
+        return;
+    }
+
+    String password = JOptionPane.showInputDialog(
+            this,
+            "Enter administrator password:"
+    );
+
+    if (password == null || password.trim().isEmpty()) {
+        return;
+    }
+
+    Employee employee =
+            selectedEnterprise.getEmployeeDirectory()
+                    .createEmployee(
+                            employeeName.trim(),
+                            email.trim(),
+                            30
+                    );
+
+    selectedEnterprise.getUserAccountDirectory()
+            .createUserAccount(
+                    username.trim(),
+                    password.trim(),
+                    employee,
+                    selectedEnterprise
+                            .getSupportedRole()
+                            .get(0)
+            );
+
+    JOptionPane.showMessageDialog(
+            this,
+            "Enterprise administrator created successfully.",
+            "Success",
+            JOptionPane.INFORMATION_MESSAGE
+    );
+    }//GEN-LAST:event_btnManageEnterprisesActionPerformed
+
+    private void btnBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackActionPerformed
+        // TODO add your handling code here:
+        
+    if (container != null
+            && container.getLayout()
+                    instanceof java.awt.CardLayout) {
+
+        java.awt.CardLayout layout =
+                (java.awt.CardLayout) container.getLayout();
+
+        layout.previous(container);
+    }
+    }//GEN-LAST:event_btnBackActionPerformed
+
     private void refreshAll() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+          jLabel1.setText(
+            "System Administrator Work Area"
+    );
+}
+
+private void backAction() {
+    if (container != null
+            && container.getLayout()
+                    instanceof java.awt.CardLayout) {
+
+        java.awt.CardLayout layout =
+                (java.awt.CardLayout) container.getLayout();
+
+        layout.previous(container);
+    }
     }
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnBack;
+    private javax.swing.JButton btnManageEnterpriseAdmins;
+    private javax.swing.JButton btnManageEnterprises;
+    private javax.swing.JButton btnManageNetworks;
+    private javax.swing.JLabel jLabel1;
     // End of variables declaration//GEN-END:variables
 }

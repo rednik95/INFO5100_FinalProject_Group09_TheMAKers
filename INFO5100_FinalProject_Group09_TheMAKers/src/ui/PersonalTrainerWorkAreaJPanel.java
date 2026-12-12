@@ -9,16 +9,24 @@ import business.enterprise.Enterprise;
 import business.organization.Organization;
 import business.useraccount.UserAccount;
 import javax.swing.JPanel;
+import business.workqueue.FitnessAssessmentWorkRequest;
+import java.util.ArrayList;
+import javax.swing.table.DefaultTableModel;
+import java.util.Date;
+import javax.swing.JOptionPane;
 
 /**
  *
- * @author Kinder
+ * @author Mayu
  */
 public class PersonalTrainerWorkAreaJPanel extends javax.swing.JPanel {
 
     private JPanel container;
     private UserAccount account;
     private Organization organization;
+    
+    private ArrayList<FitnessAssessmentWorkRequest>
+        assessmentRequests = new ArrayList<>();
 
     public PersonalTrainerWorkAreaJPanel(JPanel container, UserAccount acc, Organization org, Enterprise ent, EcoSystem sys) {
         this.container = container;
@@ -37,23 +45,174 @@ public class PersonalTrainerWorkAreaJPanel extends javax.swing.JPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        jLabel1 = new javax.swing.JLabel();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        jTable1 = new javax.swing.JTable();
+        btnCompleteAssessment = new javax.swing.JButton();
+        btnBack = new javax.swing.JButton();
+
+        jLabel1.setFont(new java.awt.Font("Helvetica Neue", 1, 14)); // NOI18N
+        jLabel1.setText("Personal Trainer Work Area");
+
+        jTable1.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null}
+            },
+            new String [] {
+                "Request ID", "Customer Name", "Fitness Goal", "Equipment Category", "Weekly Target Hours", "Status"
+            }
+        ));
+        jScrollPane1.setViewportView(jTable1);
+
+        btnCompleteAssessment.setText("Complete Assessment");
+        btnCompleteAssessment.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnCompleteAssessmentActionPerformed(evt);
+            }
+        });
+
+        btnBack.setText("Back");
+        btnBack.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnBackActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
+            .addComponent(jScrollPane1, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, 578, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(22, 22, 22)
+                .addComponent(jLabel1)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                .addGap(24, 24, 24)
+                .addComponent(btnBack)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(btnCompleteAssessment)
+                .addGap(55, 55, 55))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(28, 28, 28)
+                .addComponent(jLabel1)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(18, 18, 18)
+                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 187, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addContainerGap(245, Short.MAX_VALUE))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(btnCompleteAssessment)
+                            .addComponent(btnBack))
+                        .addGap(166, 166, 166))))
         );
     }// </editor-fold>//GEN-END:initComponents
 
+    private void btnCompleteAssessmentActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCompleteAssessmentActionPerformed
+        // TODO add your handling code here:
+        int selectedRow = jTable1.getSelectedRow();
+
+    if (selectedRow < 0) {
+        JOptionPane.showMessageDialog(
+                this,
+                "Please select an assessment first.",
+                "No Assessment Selected",
+                JOptionPane.WARNING_MESSAGE
+        );
+        return;
+    }
+
+    FitnessAssessmentWorkRequest request =
+            assessmentRequests.get(selectedRow);
+
+    String notes = JOptionPane.showInputDialog(
+            this,
+            "Enter trainer notes:"
+    );
+
+    if (notes == null
+            || notes.trim().isEmpty()) {
+        return;
+    }
+
+    request.setMessage(notes.trim());
+    request.setStatus("Completed");
+    request.setReceiver(account);
+    request.setResolveDate(new Date());
+
+    JOptionPane.showMessageDialog(
+            this,
+            "Fitness assessment completed successfully.",
+            "Success",
+            JOptionPane.INFORMATION_MESSAGE
+    );
+
+    refreshTable();
+    }//GEN-LAST:event_btnCompleteAssessmentActionPerformed
+
+    private void btnBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackActionPerformed
+        // TODO add your handling code here:
+        if (container != null
+            && container.getLayout()
+                    instanceof java.awt.CardLayout) {
+
+        java.awt.CardLayout layout =
+                (java.awt.CardLayout) container.getLayout();
+
+        layout.previous(container);
+    }
+    }//GEN-LAST:event_btnBackActionPerformed
+
     private void refreshTable() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        assessmentRequests.clear();
+
+    DefaultTableModel tableModel =
+            (DefaultTableModel) jTable1.getModel();
+
+    tableModel.setRowCount(0);
+
+    for (business.workqueue.WorkRequest workRequest
+            : organization.getWorkQueue()
+                    .getWorkRequestList()) {
+
+        if (workRequest
+                instanceof FitnessAssessmentWorkRequest) {
+
+            FitnessAssessmentWorkRequest request =
+                    (FitnessAssessmentWorkRequest) workRequest;
+
+            assessmentRequests.add(request);
+
+            String customerName =
+                    request.getCustomer()
+                            .getFullName();
+
+            tableModel.addRow(new Object[]{
+                request.getRequestId(),
+                customerName,
+                request.getFitnessGoal(),
+                request.getRecommendedEquipmentCategory(),
+                request.getWeeklyTargetHours(),
+                request.getStatus()
+            });
+        }
+    }
     }
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnBack;
+    private javax.swing.JButton btnCompleteAssessment;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JTable jTable1;
     // End of variables declaration//GEN-END:variables
 }

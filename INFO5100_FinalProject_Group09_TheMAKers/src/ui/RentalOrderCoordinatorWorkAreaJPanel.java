@@ -10,6 +10,11 @@ import business.enterprise.FlexGearEquipmentEnterprise;
 import business.organization.Organization;
 import business.useraccount.UserAccount;
 import javax.swing.JPanel;
+import business.workqueue.EquipmentRentalOrderWorkRequest;
+import java.util.ArrayList;
+import javax.swing.table.DefaultTableModel;
+import java.util.Date;
+import javax.swing.JOptionPane;
 
 /**
  * @desc Role 4: Rental Order Coordinator WorkArea (FlexGear Enterprise - Org
@@ -24,6 +29,8 @@ public class RentalOrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
     private UserAccount account;
     private Organization organization;
     private FlexGearEquipmentEnterprise enterprise;
+    private ArrayList<EquipmentRentalOrderWorkRequest>
+        rentalOrders = new ArrayList<>();
 
 
     public RentalOrderCoordinatorWorkAreaJPanel(JPanel container, UserAccount acc, Organization org, Enterprise ent, EcoSystem sys) {
@@ -44,23 +51,229 @@ public class RentalOrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        jLabel1 = new javax.swing.JLabel();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        jTable1 = new javax.swing.JTable();
+        btnBack = new javax.swing.JButton();
+        btnApproveOrder = new javax.swing.JButton();
+        btnRejectOrder = new javax.swing.JButton();
+
+        jLabel1.setFont(new java.awt.Font("Helvetica Neue", 1, 14)); // NOI18N
+        jLabel1.setText("Rental Order Coordinator Work Area");
+
+        jTable1.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null}
+            },
+            new String [] {
+                "Order ID", "Club Name", "Equipment Model", "Rental Days ", "Rental Fee", "Status"
+            }
+        ));
+        jScrollPane1.setViewportView(jTable1);
+
+        btnBack.setText("Back");
+        btnBack.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnBackActionPerformed(evt);
+            }
+        });
+
+        btnApproveOrder.setText("Approve Order");
+        btnApproveOrder.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnApproveOrderActionPerformed(evt);
+            }
+        });
+
+        btnRejectOrder.setText("Reject Order");
+        btnRejectOrder.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnRejectOrderActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(61, 61, 61)
+                        .addComponent(jLabel1))
+                    .addGroup(layout.createSequentialGroup()
+                        .addContainerGap()
+                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 694, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap(14, Short.MAX_VALUE))
+            .addGroup(layout.createSequentialGroup()
+                .addGap(29, 29, 29)
+                .addComponent(btnBack)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(btnApproveOrder)
+                .addGap(69, 69, 69)
+                .addComponent(btnRejectOrder)
+                .addGap(67, 67, 67))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(30, 30, 30)
+                .addComponent(jLabel1)
+                .addGap(18, 18, 18)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 260, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(33, 33, 33)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnBack)
+                    .addComponent(btnApproveOrder)
+                    .addComponent(btnRejectOrder))
+                .addContainerGap(57, Short.MAX_VALUE))
         );
     }// </editor-fold>//GEN-END:initComponents
 
+    private void btnApproveOrderActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnApproveOrderActionPerformed
+        // TODO add your handling code here:
+          int selectedRow = jTable1.getSelectedRow();
+
+    if (selectedRow < 0) {
+        JOptionPane.showMessageDialog(
+                this,
+                "Please select a rental order first.",
+                "No Order Selected",
+                JOptionPane.WARNING_MESSAGE
+        );
+        return;
+    }
+
+    EquipmentRentalOrderWorkRequest order =
+            rentalOrders.get(selectedRow);
+
+    order.setStatus("Approved");
+    order.setReceiver(account);
+    order.setResolveDate(new Date());
+    order.setMessage(
+            "Rental order approved for "
+            + order.getFranchiseClubName()
+    );
+
+    JOptionPane.showMessageDialog(
+            this,
+            "Rental order approved successfully.",
+            "Success",
+            JOptionPane.INFORMATION_MESSAGE
+    );
+
+    refreshAll();
+    }//GEN-LAST:event_btnApproveOrderActionPerformed
+
+    private void btnRejectOrderActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRejectOrderActionPerformed
+        // TODO add your handling code here:
+          int selectedRow = jTable1.getSelectedRow();
+
+    if (selectedRow < 0) {
+        JOptionPane.showMessageDialog(
+                this,
+                "Please select a rental order first.",
+                "No Order Selected",
+                JOptionPane.WARNING_MESSAGE
+        );
+        return;
+    }
+
+    EquipmentRentalOrderWorkRequest order =
+            rentalOrders.get(selectedRow);
+
+    String reason = JOptionPane.showInputDialog(
+            this,
+            "Enter rejection reason:"
+    );
+
+    if (reason == null
+            || reason.trim().isEmpty()) {
+        return;
+    }
+
+    order.setStatus("Rejected");
+    order.setReceiver(account);
+    order.setResolveDate(new Date());
+    order.setMessage(reason.trim());
+
+    JOptionPane.showMessageDialog(
+            this,
+            "Rental order rejected.",
+            "Order Rejected",
+            JOptionPane.INFORMATION_MESSAGE
+    );
+
+    refreshAll();
+    }//GEN-LAST:event_btnRejectOrderActionPerformed
+
+    private void btnBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackActionPerformed
+        // TODO add your handling code here:
+        if (container != null
+            && container.getLayout()
+                    instanceof java.awt.CardLayout) {
+
+        java.awt.CardLayout layout =
+                (java.awt.CardLayout) container.getLayout();
+
+        layout.previous(container);
+    }
+    }//GEN-LAST:event_btnBackActionPerformed
+
     private void refreshAll() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+       rentalOrders.clear();
+
+    DefaultTableModel tableModel =
+            (DefaultTableModel) jTable1.getModel();
+
+    tableModel.setRowCount(0);
+
+    for (business.workqueue.WorkRequest workRequest
+            : organization.getWorkQueue()
+                    .getWorkRequestList()) {
+
+        if (workRequest
+                instanceof EquipmentRentalOrderWorkRequest) {
+
+            EquipmentRentalOrderWorkRequest order =
+                    (EquipmentRentalOrderWorkRequest)
+                            workRequest;
+
+            rentalOrders.add(order);
+
+            String modelName = "";
+
+            if (order.getRequestedModel() != null) {
+                modelName =
+                        order.getRequestedModel()
+                                .getModelName();
+            }
+
+            tableModel.addRow(new Object[]{
+                order.getOrderId(),
+                order.getFranchiseClubName(),
+                modelName,
+                order.getRentalDurationDays(),
+                String.format(
+                        "$%.2f",
+                        order.getCalculatedRentalFee()
+                ),
+                order.getStatus()
+            });
+        }
+    }
     }
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnApproveOrder;
+    private javax.swing.JButton btnBack;
+    private javax.swing.JButton btnRejectOrder;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JTable jTable1;
     // End of variables declaration//GEN-END:variables
 }
