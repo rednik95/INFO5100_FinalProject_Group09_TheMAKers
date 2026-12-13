@@ -10,14 +10,12 @@ import business.enterprise.GoodLifeFitnessEnterprise;
 import business.organization.Organization;
 import business.useraccount.UserAccount;
 import business.domain.EquipmentModel;
-import business.enterprise.Enterprise;
 import business.enterprise.FlexGearEquipmentEnterprise;
 import business.network.Network;
 import business.workqueue.EquipmentRentalOrderWorkRequest;
 import business.workqueue.WorkRequest;
-import java.awt.CardLayout;
 
-import java.util.ArrayList;
+import java.awt.CardLayout;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.JPanel;
@@ -27,7 +25,7 @@ import javax.swing.JPanel;
  * Enterprise - Org 2). Submits cross-enterprise
  * EquipmentRentalOrderWorkRequests (WR2) to FlexGear and tracks club revenue
  * share.
- * 
+ *
  * @author Mayu
  */
 public class FranchiseClubManagerWorkAreaJPanel extends javax.swing.JPanel {
@@ -47,127 +45,143 @@ public class FranchiseClubManagerWorkAreaJPanel extends javax.swing.JPanel {
         initComponents();
         refreshData();
     }
-    
+
     private void refreshData() {
         cmbFranciseclub.removeAllItems();
 
-    for (String club : enterprise.getFranchiseClubs()) {
-        cmbFranciseclub.addItem(club);
-    }
-
-    cmbEquipmentmodel.removeAllItems();
-
-    FlexGearEquipmentEnterprise flexGear =
-            findFlexGearEnterprise();
-
-    if (flexGear != null) {
-        for (EquipmentModel model :
-                flexGear.getEquipmentCatalog().getModelList()) {
-
-            cmbEquipmentmodel.addItem(model.getModelName());
+        for (String club : enterprise.getFranchiseClubs()) {
+            cmbFranciseclub.addItem(club);
         }
+
+        cmbEquipmentmodel.removeAllItems();
+
+        FlexGearEquipmentEnterprise flexGear
+                = findFlexGearEnterprise();
+
+        if (flexGear != null) {
+            for (EquipmentModel model
+                    : flexGear.getEquipmentCatalog().getModelList()) {
+
+                cmbEquipmentmodel.addItem(model.getModelName());
+            }
+        }
+
+        populateOrderTable();
+        updateEstimateRate();
+
     }
 
-    populateOrderTable();
-    updateEstimateRate();
-    
-}
     private void populateOrderTable() {
-    DefaultTableModel model =
-            (DefaultTableModel) jTable1.getModel();
+        DefaultTableModel model
+                = (DefaultTableModel) jTable1.getModel();
 
-    model.setRowCount(0);
+        model.setRowCount(0);
 
-    for (WorkRequest request :
-            account.getWorkQueue().getWorkRequestList()) {
+        for (WorkRequest request
+                : account.getWorkQueue().getWorkRequestList()) {
 
-        if (request instanceof EquipmentRentalOrderWorkRequest) {
-            EquipmentRentalOrderWorkRequest order =
-                    (EquipmentRentalOrderWorkRequest) request;
+            if (request instanceof EquipmentRentalOrderWorkRequest) {
+                EquipmentRentalOrderWorkRequest order
+                        = (EquipmentRentalOrderWorkRequest) request;
 
-            model.addRow(new Object[]{
-                order.getOrderId(),
-                order.getFranchiseClubName(),
-                order.getRequestedModel().getModelName(),
-                order.getRentalDurationDays(),
-                String.format(
+                model.addRow(new Object[]{
+                    order.getOrderId(),
+                    order.getFranchiseClubName(),
+                    order.getRequestedModel().getModelName(),
+                    order.getRentalDurationDays(),
+                    String.format(
                     "$%.2f",
                     order.getCalculatedRentalFee()
-                ),
-                order.getStatus()
-            });
-        }
-    }
-}
-    private void updateEstimateRate() {
-    String modelName =
-            (String) cmbEquipmentmodel.getSelectedItem();
-
-    if (modelName == null) {
-        txtEstimaterate.setText("");
-        return;
-    }
-
-    try {
-        int days = Integer.parseInt(
-                txtRentalduration.getText().trim()
-        );
-
-        EquipmentModel model =
-                findEquipmentModel(modelName);
-
-        if (model != null) {
-            double estimate =
-                    model.getDailyRentalPrice() * days;
-
-            txtEstimaterate.setText(
-                    String.format("$%.2f", estimate)
-            );
-        }
-    } catch (NumberFormatException ex) {
-        txtEstimaterate.setText("");
-    }
-}
-    
-    private FlexGearEquipmentEnterprise findFlexGearEnterprise() {
-    for (Network network : system.getNetworkList()) {
-        for (Enterprise enterprise :
-                network.getEnterpriseDirectory()
-                        .getEnterpriseList()) {
-
-            if (enterprise instanceof
-                    FlexGearEquipmentEnterprise) {
-
-                return (FlexGearEquipmentEnterprise)
-                        enterprise;
+                    ),
+                    order.getStatus()
+                });
             }
         }
     }
 
-    return null;
-}
-    
-    private EquipmentModel findEquipmentModel(
-        String modelName) {
+    private void updateEstimateRate() {
+        String modelName
+                = (String) cmbEquipmentmodel.getSelectedItem();
 
-    FlexGearEquipmentEnterprise flexGear =
-            findFlexGearEnterprise();
+        if (modelName == null) {
+            txtEstimaterate.setText("");
+            return;
+        }
 
-    if (flexGear == null) {
-        return null;
-    }
+        try {
+            int days = Integer.parseInt(
+                    txtRentalduration.getText().trim()
+            );
 
-    for (EquipmentModel model :
-            flexGear.getEquipmentCatalog().getModelList()) {
+            EquipmentModel model
+                    = findEquipmentModel(modelName);
 
-        if (model.getModelName().equals(modelName)) {
-            return model;
+            if (model != null) {
+                double estimate
+                        = model.getDailyRentalPrice() * days;
+
+                txtEstimaterate.setText(
+                        String.format("$%.2f", estimate)
+                );
+            }
+        } catch (NumberFormatException ex) {
+            txtEstimaterate.setText("");
         }
     }
 
-    return null;
-}
-    
+    private FlexGearEquipmentEnterprise findFlexGearEnterprise() {
+        for (Network network : system.getNetworkList()) {
+            for (Enterprise enterprise
+                    : network.getEnterpriseDirectory()
+                            .getEnterpriseList()) {
+
+                if (enterprise instanceof FlexGearEquipmentEnterprise) {
+
+                    return (FlexGearEquipmentEnterprise) enterprise;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @desc Finds Org 3 (Equipment Catalog & Rental) inside FlexGear Enterprise
+     * for cross-enterprise WR2 routing.
+     */
+    private Organization findFlexGearRentalOrg() {
+        FlexGearEquipmentEnterprise flexGear = findFlexGearEnterprise();
+        if (flexGear == null) {
+            return null;
+        }
+        for (Organization org : flexGear.getOrganizationDirectory().getOrganizationList()) {
+            if (org.getName().equals(Organization.Type.EquipmentCatalogAndRental.getValue())) {
+                return org;
+            }
+        }
+        return null;
+    }
+
+    private EquipmentModel findEquipmentModel(
+            String modelName) {
+
+        FlexGearEquipmentEnterprise flexGear
+                = findFlexGearEnterprise();
+
+        if (flexGear == null) {
+            return null;
+        }
+
+        for (EquipmentModel model
+                : flexGear.getEquipmentCatalog().getModelList()) {
+
+            if (model.getModelName().equals(modelName)) {
+                return model;
+            }
+        }
+
+        return null;
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -341,99 +355,105 @@ public class FranchiseClubManagerWorkAreaJPanel extends javax.swing.JPanel {
 
     private void btnSubmitorderActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSubmitorderActionPerformed
         // TODO add your handling code here:
-         String club =
-            (String) cmbFranciseclub.getSelectedItem();
+        String club
+                = (String) cmbFranciseclub.getSelectedItem();
 
-    String modelName =
-            (String) cmbEquipmentmodel.getSelectedItem();
+        String modelName
+                = (String) cmbEquipmentmodel.getSelectedItem();
 
-    EquipmentModel equipment =
-            findEquipmentModel(modelName);
+        EquipmentModel equipment
+                = findEquipmentModel(modelName);
 
-    int rentalDays;
+        int rentalDays;
 
-    try {
-        rentalDays = Integer.parseInt(
-                txtRentalduration.getText().trim()
-        );
+        try {
+            rentalDays = Integer.parseInt(
+                    txtRentalduration.getText().trim()
+            );
 
-        if (rentalDays <= 0) {
-            throw new NumberFormatException();
+            if (rentalDays <= 0) {
+                throw new NumberFormatException();
+            }
+
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Please enter a valid rental duration.",
+                    "Invalid Input",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
         }
 
-    } catch (NumberFormatException ex) {
-        JOptionPane.showMessageDialog(
-                this,
-                "Please enter a valid rental duration.",
-                "Invalid Input",
-                JOptionPane.WARNING_MESSAGE
+        if (club == null || equipment == null) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Please select a club and equipment model.",
+                    "Missing Information",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        EquipmentRentalOrderWorkRequest order
+                = new EquipmentRentalOrderWorkRequest();
+
+        order.setFranchiseClubName(club);
+        order.setRequestedModel(equipment);
+        order.setRentalDurationDays(rentalDays);
+        order.calculateTotalOrderFee();
+        order.setSender(account);
+        order.setStatus("Submitted");
+
+        order.setMessage(
+                "Rental order for "
+                + club
+                + " - "
+                + equipment.getModelName()
         );
-        return;
-    }
-
-    if (club == null || equipment == null) {
-        JOptionPane.showMessageDialog(
-                this,
-                "Please select a club and equipment model.",
-                "Missing Information",
-                JOptionPane.WARNING_MESSAGE
-        );
-        return;
-    }
-
-    EquipmentRentalOrderWorkRequest order =
-            new EquipmentRentalOrderWorkRequest();
-
-    order.setFranchiseClubName(club);
-    order.setRequestedModel(equipment);
-    order.setRentalDurationDays(rentalDays);
-    order.calculateTotalOrderFee();
-    order.setSender(account);
-    order.setStatus("Submitted");
-
-    order.setMessage(
-            "Rental order for "
-            + club
-            + " - "
-            + equipment.getModelName()
-    );
-
-    account.getWorkQueue()
-            .getWorkRequestList()
-            .add(order);
-
-    JOptionPane.showMessageDialog(
-            this,
-            "Rental order submitted successfully.",
-            "Success",
-            JOptionPane.INFORMATION_MESSAGE
-    );
-
-    refreshData();
         
+        Organization flexGearRentalOrg = findFlexGearRentalOrg();
+        if (flexGearRentalOrg == null) {
+            JOptionPane.showMessageDialog(this, "FlexGear Rental Desk organization was not found.", "Routing Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        flexGearRentalOrg.getWorkQueue().getWorkRequestList().add(order);
+        account.getWorkQueue().getWorkRequestList().add(order);
+
+        account.getWorkQueue()
+                .getWorkRequestList()
+                .add(order);
+
+        JOptionPane.showMessageDialog(
+                this,
+                "Rental order submitted successfully.",
+                "Success",
+                JOptionPane.INFORMATION_MESSAGE
+        );
+
+        refreshData();
+
     }//GEN-LAST:event_btnSubmitorderActionPerformed
 
     private void btnBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackActionPerformed
         // TODO add your handling code here:
-         CardLayout layout =
-            (CardLayout) container.getLayout();
+        CardLayout layout
+                = (CardLayout) container.getLayout();
 
-    layout.previous(container);
+        layout.previous(container);
     }//GEN-LAST:event_btnBackActionPerformed
 
     private void btnRefreshActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefreshActionPerformed
         // TODO add your handling code here:
         refreshData();
 
-    JOptionPane.showMessageDialog(
-            this,
-            "Order table refreshed.",
-            "Refresh",
-            JOptionPane.INFORMATION_MESSAGE
-    );
+        JOptionPane.showMessageDialog(
+                this,
+                "Order table refreshed.",
+                "Refresh",
+                JOptionPane.INFORMATION_MESSAGE
+        );
     }//GEN-LAST:event_btnRefreshActionPerformed
-
-    
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

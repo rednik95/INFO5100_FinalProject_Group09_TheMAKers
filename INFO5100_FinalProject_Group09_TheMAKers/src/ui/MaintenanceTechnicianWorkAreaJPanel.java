@@ -39,9 +39,7 @@ public class MaintenanceTechnicianWorkAreaJPanel extends javax.swing.JPanel {
         this.account = acc;
         this.organization = org;
         initComponents();
-        btnPassInspection.addActionListener(
-                e -> passInspection()
-        );
+
         refreshTable();
     }
 
@@ -61,13 +59,6 @@ public class MaintenanceTechnicianWorkAreaJPanel extends javax.swing.JPanel {
 
         EquipmentInspectionWorkRequest request
                 = inspectionRequests.get(selectedRow);
-        if (!"Pending Inspection".equals(request.getStatus())) {
-            JOptionPane.showMessageDialog(this,
-                    "Inspection " + request.getRequestId()
-                    + " is already closed (" + request.getStatus() + ").",
-                    "Inspection Closed", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
 
         String condition = JOptionPane.showInputDialog(
                 this,
@@ -86,6 +77,10 @@ public class MaintenanceTechnicianWorkAreaJPanel extends javax.swing.JPanel {
 
         if (notes == null) {
             notes = "";
+        }
+
+        if (request.getEquipmentUnit() != null) {
+            request.getEquipmentUnit().updateCondition(condition.trim(), true); // or ("Needs Repair", false) in failInspection()
         }
 
         request.setPostRentalCondition(condition.trim());
@@ -143,6 +138,10 @@ public class MaintenanceTechnicianWorkAreaJPanel extends javax.swing.JPanel {
         if (notes == null
                 || notes.trim().isEmpty()) {
             return;
+        }
+
+        if (request.getEquipmentUnit() != null) {
+            request.getEquipmentUnit().updateCondition("Needs Repair", false);
         }
 
         request.setPostRentalCondition("Damaged");
