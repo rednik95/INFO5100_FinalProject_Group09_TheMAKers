@@ -56,6 +56,9 @@ public class InventorySpecialistWorkAreaJPanel extends javax.swing.JPanel {
         this.system = sys;
 
         initComponents();
+        // Work areas are the only card in MainJFrame: Back has nowhere to go
+        // (use the Logout button in the sidebar instead)
+        btnBack.setVisible(false);
         refreshAll();
 
     }

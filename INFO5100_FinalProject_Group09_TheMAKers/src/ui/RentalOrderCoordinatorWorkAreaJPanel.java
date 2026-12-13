@@ -53,6 +53,9 @@ public class RentalOrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
         this.organization = org;
         this.enterprise = (FlexGearEquipmentEnterprise) ent;
         initComponents();
+        // Work areas are the only card in MainJFrame: Back has nowhere to go
+        // (use the Logout button in the sidebar instead)
+        btnBack.setVisible(false);
         refreshAll();
     }
 
@@ -245,7 +248,7 @@ public class RentalOrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
         );
 
         dispatchInspectionRequest(order);
-        
+
         // @desc Trigger asynchronous JavaMail notification to the requesting club contact
         String approvalMsg = "Rental order approved for " + order.getFranchiseClubName();
         notifyOrderSender(order, "Approved", approvalMsg);
