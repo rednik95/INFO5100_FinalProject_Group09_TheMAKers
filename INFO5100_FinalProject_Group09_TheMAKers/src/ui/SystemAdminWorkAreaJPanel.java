@@ -712,6 +712,12 @@ public class SystemAdminWorkAreaJPanel extends javax.swing.JPanel {
             return;
         }
 
+        ScopeChoice newScope = (ScopeChoice) cmbTargetScope.getSelectedItem();
+        if (newScope == null || newScope.targetOrg == null || newScope.role == null) {
+            JOptionPane.showMessageDialog(this, "Please select a valid target scope and role.", "No Target Scope", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
         AccountRow row = displayedAccounts.get(idx);
         UserAccount ua = row.account;
 
@@ -752,23 +758,57 @@ public class SystemAdminWorkAreaJPanel extends javax.swing.JPanel {
             return;
         }
 
-        // Update UserAccount credentials
+        // Prevent demoting the last System Administrator so you cannot lock yourself out
+        boolean isCurrentlySysAdmin = ua.getRole() instanceof SystemAdminRole;
+        boolean targetIsSysAdmin = newScope.role instanceof SystemAdminRole;
+        if (isCurrentlySysAdmin && !targetIsSysAdmin
+                && system.getUserAccountDirectory().getUserAccountList().size() <= 1) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Cannot change the role of the only remaining System Administrator.",
+                    "Role Change Blocked",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        // 1. Update UserAccount credentials and Role
         ua.setUsername(newUsername);
         if (!newPassword.isEmpty()) {
             ua.setPassword(newPassword);
         }
+        ua.setRole(newScope.role);
 
-        // Update linked Employee details (create one if missing)
-        if (ua.getEmployee() != null) {
-            ua.getEmployee().setName(name);
-            ua.getEmployee().setEmail(email);
-            ua.getEmployee().setAge(age);
+        // 2. Update linked Employee details (or create one in the target scope if missing)
+        Employee emp = ua.getEmployee();
+        if (emp != null) {
+            emp.setName(name);
+            emp.setEmail(email);
+            emp.setAge(age);
         } else {
-            Employee emp = row.ownerOrg.getEmployeeDirectory().createEmployee(name, email, age);
+            emp = newScope.targetOrg.getEmployeeDirectory().createEmployee(name, email, age);
             ua.setEmployee(emp);
         }
 
-        JOptionPane.showMessageDialog(this, "Account '" + newUsername + "' updated successfully.", "Account Modified", JOptionPane.INFORMATION_MESSAGE);
+        // 3. Relocate UserAccount and Employee if assigned to a different Organization / Enterprise / EcoSystem
+        if (newScope.targetOrg != row.ownerOrg) {
+            row.ownerOrg.getUserAccountDirectory().getUserAccountList().remove(ua);
+            if (!newScope.targetOrg.getUserAccountDirectory().getUserAccountList().contains(ua)) {
+                newScope.targetOrg.getUserAccountDirectory().getUserAccountList().add(ua);
+            }
+
+            row.ownerOrg.getEmployeeDirectory().getEmployeeList().remove(emp);
+            if (!newScope.targetOrg.getEmployeeDirectory().getEmployeeList().contains(emp)) {
+                newScope.targetOrg.getEmployeeDirectory().getEmployeeList().add(emp);
+            }
+        }
+
+        JOptionPane.showMessageDialog(
+                this,
+                "Account '" + newUsername + "' updated (" + newScope.label + ").",
+                "Account Modified",
+                JOptionPane.INFORMATION_MESSAGE
+        );
         clearAccountForm();
         refreshAll();
     }
