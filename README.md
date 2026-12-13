@@ -285,6 +285,8 @@ When a user enters credentials in `MainJFrame`, the authentication engine traver
 | **TC-04** | Cross-Enterprise Queue Routing | Submit `WR2` (`clubmgr1`), `WR4` (`inventory1`), and `WR6` (`advisor1`) | Requests immediately populate the target enterprise's organization `WorkQueue` table. |
 | **TC-05** | DB4O Persistence & Faker Seeding | Create a new request, click **Logout**, close the app, and relaunch `MainJFrame` | `DataBank.db4o` reloads all 105 Faker customers, 54+ requests, and the newly created record in its exact updated state. |
 | **TC-06** | Mailtrap API Email Notifications | Approve `WR2` (`rentalcoord1`), `WR5`/`WR6` (`claims1`), or deliver `WR4` (`delivery1`) | Console prints `[Mailtrap API Sent] ... "success":true` and messages appear in `themakers.group9@gmail.com` and Mailtrap Email Logs without freezing the UI. |
+| **TC-07** | WR3 Inspection Workflow | As `inventory1`, select an available unit and click **Request Inspection**, try to schedule a delivery for it, then pass it as `tech1` | The unit becomes unavailable and delivery is blocked until `tech1` passes the inspection. A second request for the same unit and re-processing a closed inspection are both refused. |
+| **TC-08** | Delivery Scheduling Validation | As `inventory1`, schedule a delivery with postal code `@@`, date `2020-01-01`, or a unit that was already dispatched | Each invalid input is rejected with a descriptive error dialog, and a dispatched unit cannot be delivered twice. |
 
 ---
 
@@ -319,4 +321,4 @@ When a user enters credentials in `MainJFrame`, the authentication engine traver
 - [x] **Presentation Slides** (`GoodLife-FlexGear Final Presentation.pptx`) — *Canvas & GitHub*
 - [x] **High-Level Component Diagram** (`High-Level Component Diagram-2026-11-11-022721.pdf`) — *Canvas & GitHub*
 - [x] **UML Class Diagram** (`UML Class Diagram-2026-11-11-022542.pdf`) — *Canvas & GitHub*
-- [x] **Complete Runnable Java Swing Project Folder** (`INFO5100_FinalProject_Group09_TheMAKers/` with Java Faker, `DataBank.db4o`, and `README.md`) — *GitHub*
+- [x] **Complete Runnable Java Swing Project Folder** (`INFO5100_FinalProject_Group09_TheMAKers/` with Java Faker seeding on first run and `README.md`; `DataBank.db4o` is generated locally and ignored by Git)
