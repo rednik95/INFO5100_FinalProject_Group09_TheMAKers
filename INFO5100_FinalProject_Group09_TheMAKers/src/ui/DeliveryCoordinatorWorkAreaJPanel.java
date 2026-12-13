@@ -48,6 +48,9 @@ public class DeliveryCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
         this.enterprise = (LogisticsAndInsuranceEnterprise) ent;
         this.business = sys;
         initComponents();
+        // Work areas are the only card in MainJFrame: Back has nowhere to go
+        // (use the Logout button in the sidebar instead)
+        btnBack.setVisible(false);
         configureTableAndListeners();
         refreshAll();
 
