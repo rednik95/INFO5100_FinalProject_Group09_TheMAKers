@@ -24,15 +24,17 @@ public class PersonalTrainerWorkAreaJPanel extends javax.swing.JPanel {
     private JPanel container;
     private UserAccount account;
     private Organization organization;
-    
-    private ArrayList<FitnessAssessmentWorkRequest>
-        assessmentRequests = new ArrayList<>();
+
+    private ArrayList<FitnessAssessmentWorkRequest> assessmentRequests = new ArrayList<>();
 
     public PersonalTrainerWorkAreaJPanel(JPanel container, UserAccount acc, Organization org, Enterprise ent, EcoSystem sys) {
         this.container = container;
         this.account = acc;
         this.organization = org;
         initComponents();
+        // Work areas are the only card in MainJFrame: Back has nowhere to go
+        // (use the Logout button in the sidebar instead)
+        btnBack.setVisible(false);
         refreshTable();
     }
 
@@ -120,91 +122,89 @@ public class PersonalTrainerWorkAreaJPanel extends javax.swing.JPanel {
         // TODO add your handling code here:
         int selectedRow = jTable1.getSelectedRow();
 
-    if (selectedRow < 0) {
+        if (selectedRow < 0) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Please select an assessment first.",
+                    "No Assessment Selected",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        FitnessAssessmentWorkRequest request
+                = assessmentRequests.get(selectedRow);
+
+        String notes = JOptionPane.showInputDialog(
+                this,
+                "Enter trainer notes:"
+        );
+
+        if (notes == null
+                || notes.trim().isEmpty()) {
+            return;
+        }
+
+        request.setMessage(notes.trim());
+        request.setStatus("Completed");
+        request.setReceiver(account);
+        request.setResolveDate(new Date());
+
         JOptionPane.showMessageDialog(
                 this,
-                "Please select an assessment first.",
-                "No Assessment Selected",
-                JOptionPane.WARNING_MESSAGE
+                "Fitness assessment completed successfully.",
+                "Success",
+                JOptionPane.INFORMATION_MESSAGE
         );
-        return;
-    }
 
-    FitnessAssessmentWorkRequest request =
-            assessmentRequests.get(selectedRow);
-
-    String notes = JOptionPane.showInputDialog(
-            this,
-            "Enter trainer notes:"
-    );
-
-    if (notes == null
-            || notes.trim().isEmpty()) {
-        return;
-    }
-
-    request.setMessage(notes.trim());
-    request.setStatus("Completed");
-    request.setReceiver(account);
-    request.setResolveDate(new Date());
-
-    JOptionPane.showMessageDialog(
-            this,
-            "Fitness assessment completed successfully.",
-            "Success",
-            JOptionPane.INFORMATION_MESSAGE
-    );
-
-    refreshTable();
+        refreshTable();
     }//GEN-LAST:event_btnCompleteAssessmentActionPerformed
 
     private void btnBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackActionPerformed
         // TODO add your handling code here:
         if (container != null
-            && container.getLayout()
-                    instanceof java.awt.CardLayout) {
+                && container.getLayout() instanceof java.awt.CardLayout) {
 
-        java.awt.CardLayout layout =
-                (java.awt.CardLayout) container.getLayout();
+            java.awt.CardLayout layout
+                    = (java.awt.CardLayout) container.getLayout();
 
-        layout.previous(container);
-    }
+            layout.previous(container);
+        }
     }//GEN-LAST:event_btnBackActionPerformed
 
     private void refreshTable() {
         assessmentRequests.clear();
 
-    DefaultTableModel tableModel =
-            (DefaultTableModel) jTable1.getModel();
+        DefaultTableModel tableModel
+                = (DefaultTableModel) jTable1.getModel();
 
-    tableModel.setRowCount(0);
+        tableModel.setRowCount(0);
 
-    for (business.workqueue.WorkRequest workRequest
-            : organization.getWorkQueue()
-                    .getWorkRequestList()) {
+        for (business.workqueue.WorkRequest workRequest
+                : organization.getWorkQueue()
+                        .getWorkRequestList()) {
 
-        if (workRequest
-                instanceof FitnessAssessmentWorkRequest) {
+            if (workRequest instanceof FitnessAssessmentWorkRequest) {
 
-            FitnessAssessmentWorkRequest request =
-                    (FitnessAssessmentWorkRequest) workRequest;
+                FitnessAssessmentWorkRequest request
+                        = (FitnessAssessmentWorkRequest) workRequest;
 
-            assessmentRequests.add(request);
+                assessmentRequests.add(request);
 
-            String customerName =
-                    request.getCustomer()
-                            .getFullName();
+                String customerName
+                        = request.getCustomer()
+                                .getFullName();
 
-            tableModel.addRow(new Object[]{
-                request.getRequestId(),
-                customerName,
-                request.getFitnessGoal(),
-                request.getRecommendedEquipmentCategory(),
-                request.getWeeklyTargetHours(),
-                request.getStatus()
-            });
+                tableModel.addRow(new Object[]{
+                    request.getRequestId(),
+                    customerName,
+                    request.getFitnessGoal(),
+                    request.getRecommendedEquipmentCategory(),
+                    request.getWeeklyTargetHours(),
+                    request.getStatus()
+                });
+            }
         }
-    }
     }
 
 

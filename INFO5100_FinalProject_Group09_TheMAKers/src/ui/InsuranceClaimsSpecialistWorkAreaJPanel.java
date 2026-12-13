@@ -54,6 +54,9 @@ public class InsuranceClaimsSpecialistWorkAreaJPanel extends javax.swing.JPanel 
         this.organization = org;
         this.enterprise = (LogisticsAndInsuranceEnterprise) ent;
         initComponents();
+        // Work areas are the only card in MainJFrame: Back has nowhere to go
+        // (use the Logout button in the sidebar instead)
+        btnBack.setVisible(false);
         refreshAll();
 
         jTable1.getSelectionModel()
@@ -66,7 +69,8 @@ public class InsuranceClaimsSpecialistWorkAreaJPanel extends javax.swing.JPanel 
     }
 
     /**
-     * @desc Renders full details of the currently selected WR5 or WR6 claim in jTextField1.
+     * @desc Renders full details of the currently selected WR5 or WR6 claim in
+     * jTextField1.
      */
     private void displaySelectedClaim() {
 
@@ -141,7 +145,8 @@ public class InsuranceClaimsSpecialistWorkAreaJPanel extends javax.swing.JPanel 
     }
 
     /**
-     * @desc Safely returns the selected WorkRequest from displayedClaims, or null if out of bounds.
+     * @desc Safely returns the selected WorkRequest from displayedClaims, or
+     * null if out of bounds.
      * @return Selected WorkRequest or null
      */
     private WorkRequest getSelectedClaim() {
@@ -158,7 +163,7 @@ public class InsuranceClaimsSpecialistWorkAreaJPanel extends javax.swing.JPanel 
         return displayedClaims.get(selectedRow);
 
     }
-    
+
     /**
      * @desc Sends an asynchronous JavaMail update for a WR5 Equipment Damage
      * Claim.
@@ -458,7 +463,7 @@ public class InsuranceClaimsSpecialistWorkAreaJPanel extends javax.swing.JPanel 
             claim.setApprovedPayoutAmount(0.0);
             claim.setStatus("Rejected");
             claim.setResolveDate(new Date());
-            
+
             notifyDamageClaim(claim, "Rejected");
         }
 
@@ -471,7 +476,7 @@ public class InsuranceClaimsSpecialistWorkAreaJPanel extends javax.swing.JPanel 
             claim.setApprovedSubsidyRate(0.0f);
             claim.setStatus("Rejected");
             claim.setResolveDate(new Date());
-            
+
             notifyWellnessSubsidy(claim, "Rebate Rejected", 0.0f);
         }
 
