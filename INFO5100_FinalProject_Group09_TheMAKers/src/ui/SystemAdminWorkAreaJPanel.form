@@ -62,7 +62,7 @@
     </Component>
     <Component class="javax.swing.JButton" name="btnManageNetworks">
       <Properties>
-        <Property name="text" type="java.lang.String" value="Manage Networks"/>
+        <Property name="text" type="java.lang.String" value="Add Networks"/>
       </Properties>
       <Events>
         <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnManageNetworksActionPerformed"/>
@@ -70,7 +70,7 @@
     </Component>
     <Component class="javax.swing.JButton" name="btnManageEnterpriseAdmins">
       <Properties>
-        <Property name="text" type="java.lang.String" value="Manage Enterprise Admins"/>
+        <Property name="text" type="java.lang.String" value="Add Enterprise Admins"/>
       </Properties>
       <Events>
         <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnManageEnterpriseAdminsActionPerformed"/>
@@ -78,7 +78,7 @@
     </Component>
     <Component class="javax.swing.JButton" name="btnManageEnterprises">
       <Properties>
-        <Property name="text" type="java.lang.String" value="Manage Enterprises"/>
+        <Property name="text" type="java.lang.String" value="Add Enterprises"/>
       </Properties>
       <Events>
         <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnManageEnterprisesActionPerformed"/>
