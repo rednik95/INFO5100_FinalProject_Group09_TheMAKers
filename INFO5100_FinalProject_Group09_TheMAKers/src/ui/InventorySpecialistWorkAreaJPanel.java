@@ -330,7 +330,7 @@ public class InventorySpecialistWorkAreaJPanel extends javax.swing.JPanel {
         }
         String scheduledDate = JOptionPane.showInputDialog(
                 this,
-                "Enter delivery date, for example 2026-12-20:"
+                "Enter delivery date (YYYY-MM-DD, today or later):"
         );
 
         if (scheduledDate == null) {
@@ -347,7 +347,7 @@ public class InventorySpecialistWorkAreaJPanel extends javax.swing.JPanel {
             }
         } catch (DateTimeParseException ex) {
             JOptionPane.showMessageDialog(this,
-                    "Please enter the date in the format YYYY-MM-DD (e.g. 2026-12-20).",
+                    "\"Please enter the date in the format YYYY-MM-DD.\"",
                     "Invalid Date", JOptionPane.ERROR_MESSAGE);
             return;
         }
