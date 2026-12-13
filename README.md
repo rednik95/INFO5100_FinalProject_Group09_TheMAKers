@@ -189,8 +189,8 @@ classDiagram
 ### Step-by-Step Setup
 1. **Clone the Repository:**
    ```bash
-   git clone https://github.com/rednik95/INFO5100_Group09_Finals_The-MAKers-.git
-   cd INFO5100_Group09_Finals_The-MAKers-
+   git clone https://github.com/rednik95/INFO5100_FinalProject_Group09_TheMAKers.git
+   cd INFO5100_FinalProject_Group09_TheMAKers
    ```
 2. **Open the Project in Apache NetBeans:**
    * Launch **Apache NetBeans 16+**.

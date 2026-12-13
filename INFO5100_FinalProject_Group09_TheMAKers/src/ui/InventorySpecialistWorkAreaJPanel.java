@@ -19,11 +19,15 @@ import java.util.ArrayList;
 
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
+import business.util.AppValidator;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+
 /**
  * @desc Role 5: Inventory Specialist WorkArea (FlexGear Enterprise - Org 3).
  * Manages approved equipment catalog models, serialized units, soft-deletes,
  * and schedules cross-enterprise DeliveryAppointmentWorkRequests (WR4).
- * 
+ *
  * @author Kinder
  */
 public class InventorySpecialistWorkAreaJPanel extends javax.swing.JPanel {
@@ -32,13 +36,13 @@ public class InventorySpecialistWorkAreaJPanel extends javax.swing.JPanel {
     private UserAccount account;
     private FlexGearEquipmentEnterprise enterprise;
     private EcoSystem system;
-    
-    private ArrayList<EquipmentModel> displayedModels =
-        new ArrayList<>();
 
-    private ArrayList<EquipmentUnit> displayedUnits =
-        new ArrayList<>();
-    
+    private ArrayList<EquipmentModel> displayedModels
+            = new ArrayList<>();
+
+    private ArrayList<EquipmentUnit> displayedUnits
+            = new ArrayList<>();
+
     private Organization organization;
 
     public InventorySpecialistWorkAreaJPanel(JPanel container, UserAccount acc, Organization org, Enterprise ent, EcoSystem sys) {
@@ -47,14 +51,11 @@ public class InventorySpecialistWorkAreaJPanel extends javax.swing.JPanel {
         this.organization = org;
         this.enterprise = (FlexGearEquipmentEnterprise) ent;
         this.system = sys;
-        
+
         initComponents();
         refreshAll();
-        
-        
+
     }
-    
-    
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -196,351 +197,385 @@ public class InventorySpecialistWorkAreaJPanel extends javax.swing.JPanel {
 
     private void btnAddActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddActionPerformed
         // TODO add your handling code here:
-           String modelName = JOptionPane.showInputDialog(
-            this,
-            "Enter equipment model name:"
-    );
-
-    if (modelName == null
-            || modelName.trim().isEmpty()) {
-        return;
-    }
-
-    String category = JOptionPane.showInputDialog(
-            this,
-            "Enter category:"
-    );
-
-    if (category == null
-            || category.trim().isEmpty()) {
-        return;
-    }
-
-    String supplier = JOptionPane.showInputDialog(
-            this,
-            "Enter manufacturer:"
-    );
-
-    if (supplier == null
-            || supplier.trim().isEmpty()) {
-        return;
-    }
-
-    String priceText = JOptionPane.showInputDialog(
-            this,
-            "Enter daily rental price:"
-    );
-
-    double dailyPrice;
-
-    try {
-        dailyPrice = Double.parseDouble(
-                priceText.trim()
+        String modelName = JOptionPane.showInputDialog(
+                this,
+                "Enter equipment model name:"
         );
 
-        if (dailyPrice <= 0) {
-            throw new NumberFormatException();
+        if (modelName == null
+                || modelName.trim().isEmpty()) {
+            return;
         }
 
-    } catch (Exception ex) {
-        JOptionPane.showMessageDialog(
+        String category = JOptionPane.showInputDialog(
                 this,
-                "Please enter a valid positive price.",
-                "Invalid Price",
-                JOptionPane.WARNING_MESSAGE
+                "Enter category:"
         );
-        return;
-    }
 
-    enterprise.getEquipmentCatalog()
-            .addEquipmentModel(
-                    modelName.trim(),
-                    category.trim(),
-                    supplier.trim(),
-                    dailyPrice
+        if (category == null
+                || category.trim().isEmpty()) {
+            return;
+        }
+
+        String supplier = JOptionPane.showInputDialog(
+                this,
+                "Enter manufacturer:"
+        );
+
+        if (supplier == null
+                || supplier.trim().isEmpty()) {
+            return;
+        }
+
+        String priceText = JOptionPane.showInputDialog(
+                this,
+                "Enter daily rental price:"
+        );
+
+        double dailyPrice;
+
+        try {
+            dailyPrice = Double.parseDouble(
+                    priceText.trim()
             );
 
-    JOptionPane.showMessageDialog(
-            this,
-            "Equipment model added successfully.",
-            "Success",
-            JOptionPane.INFORMATION_MESSAGE
-    );
+            if (dailyPrice <= 0) {
+                throw new NumberFormatException();
+            }
 
-    refreshAll();
-    
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Please enter a valid positive price.",
+                    "Invalid Price",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        enterprise.getEquipmentCatalog()
+                .addEquipmentModel(
+                        modelName.trim(),
+                        category.trim(),
+                        supplier.trim(),
+                        dailyPrice
+                );
+
+        JOptionPane.showMessageDialog(
+                this,
+                "Equipment model added successfully.",
+                "Success",
+                JOptionPane.INFORMATION_MESSAGE
+        );
+
+        refreshAll();
+
     }//GEN-LAST:event_btnAddActionPerformed
 
     private void btnscheduleDeliveryActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnscheduleDeliveryActionPerformed
         // TODO add your handling code here:
-        
+
         int selectedRow = jTable2.getSelectedRow();
 
-    if (selectedRow < 0) {
+        if (selectedRow < 0) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Please select an equipment unit first.",
+                    "No Unit Selected",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        EquipmentUnit selectedUnit
+                = displayedUnits.get(selectedRow);
+
+        String address = JOptionPane.showInputDialog(
+                this,
+                "Enter customer address:"
+        );
+
+        if (address == null || address.trim().isEmpty()) {
+            return;
+        }
+
+        String postalCode = JOptionPane.showInputDialog(
+                this,
+                "Enter postal code:"
+        );
+
+        if (postalCode == null) {
+            return;
+        }
+
+        if (!AppValidator.isValidPostalCode(postalCode)) {
+            JOptionPane.showMessageDialog(this,
+                    "Please enter a valid postal code (3-10 letters, digits, spaces or dashes).",
+                    "Invalid Postal Code", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        String scheduledDate = JOptionPane.showInputDialog(
+                this,
+                "Enter delivery date, for example 2026-12-20:"
+        );
+
+        if (scheduledDate == null) {
+            return;
+        }
+
+        try {
+            LocalDate parsedDate = LocalDate.parse(scheduledDate.trim());
+            if (parsedDate.isBefore(LocalDate.now())) {
+                JOptionPane.showMessageDialog(this,
+                        "The delivery date cannot be in the past.",
+                        "Invalid Date", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+        } catch (DateTimeParseException ex) {
+            JOptionPane.showMessageDialog(this,
+                    "Please enter the date in the format YYYY-MM-DD (e.g. 2026-12-20).",
+                    "Invalid Date", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        String[] appointmentOptions = {
+            "Delivery",
+            "Return Pickup"
+        };
+
+        String appointmentType = (String) JOptionPane.showInputDialog(
+                this,
+                "Select appointment type:",
+                "Appointment Type",
+                JOptionPane.QUESTION_MESSAGE,
+                null,
+                appointmentOptions,
+                appointmentOptions[0]
+        );
+
+        if (appointmentType.equals("Delivery")) {
+            String condition = selectedUnit.getCurrentCondition();
+            if (!selectedUnit.isAvailable()
+                    || "Damaged".equalsIgnoreCase(condition)
+                    || "Inactive".equalsIgnoreCase(condition)) {
+                JOptionPane.showMessageDialog(this,
+                        "Unit " + selectedUnit.getSerialNumber()
+                        + " cannot be delivered: it is not available or not safety-cleared ("
+                        + condition + ").",
+                        "Unit Not Available", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+        }
+
+        Organization deliveryOrganization
+                = findDeliveryOrganization();
+
+        if (deliveryOrganization == null) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Regional Delivery Dispatch Organization was not found.",
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
+            return;
+        }
+
+        DeliveryAppointmentWorkRequest request
+                = new DeliveryAppointmentWorkRequest();
+
+        request.setAssignedUnit(selectedUnit);
+        request.setCustomerAddress(address.trim());
+        request.setPostalCode(postalCode.trim());
+        request.setScheduledDate(scheduledDate.trim());
+        request.setAppointmentType(appointmentType);
+        request.setSender(account);
+        request.setStatus("Scheduled");
+        request.setMessage(
+                "Delivery appointment for "
+                + selectedUnit.getSerialNumber()
+        );
+
+        organization.getWorkQueue()
+                .getWorkRequestList()
+                .add(request);
+
+        deliveryOrganization.getWorkQueue()
+                .getWorkRequestList()
+                .add(request);
+        if (appointmentType.equals("Delivery")) {
+            // Reserve the unit so it cannot be dispatched twice
+            selectedUnit.updateCondition(selectedUnit.getCurrentCondition(), false);
+        }
+
+        account.getWorkQueue()
+                .getWorkRequestList()
+                .add(request);
+
         JOptionPane.showMessageDialog(
                 this,
-                "Please select an equipment unit first.",
-                "No Unit Selected",
-                JOptionPane.WARNING_MESSAGE
+                "Delivery scheduled successfully.",
+                "Success",
+                JOptionPane.INFORMATION_MESSAGE
         );
-        return;
-    }
 
-    EquipmentUnit selectedUnit =
-            displayedUnits.get(selectedRow);
-
-    String address = JOptionPane.showInputDialog(
-            this,
-            "Enter customer address:"
-    );
-
-    if (address == null || address.trim().isEmpty()) {
-        return;
-    }
-
-    String postalCode = JOptionPane.showInputDialog(
-            this,
-            "Enter postal code:"
-    );
-
-    if (postalCode == null || postalCode.trim().isEmpty()) {
-        return;
-    }
-
-    String scheduledDate = JOptionPane.showInputDialog(
-            this,
-            "Enter delivery date, for example 2026-12-20:"
-    );
-
-    if (scheduledDate == null
-            || scheduledDate.trim().isEmpty()) {
-        return;
-    }
-
-    String[] appointmentOptions = {
-        "Delivery",
-        "Return Pickup"
-    };
-
-    String appointmentType = (String) JOptionPane.showInputDialog(
-            this,
-            "Select appointment type:",
-            "Appointment Type",
-            JOptionPane.QUESTION_MESSAGE,
-            null,
-            appointmentOptions,
-            appointmentOptions[0]
-    );
-
-    if (appointmentType == null) {
-        return;
-    }
-
-    Organization deliveryOrganization =
-            findDeliveryOrganization();
-
-    if (deliveryOrganization == null) {
-        JOptionPane.showMessageDialog(
-                this,
-                "Regional Delivery Dispatch Organization was not found.",
-                "Error",
-                JOptionPane.ERROR_MESSAGE
-        );
-        return;
-    }
-
-    DeliveryAppointmentWorkRequest request =
-            new DeliveryAppointmentWorkRequest();
-
-    request.setAssignedUnit(selectedUnit);
-    request.setCustomerAddress(address.trim());
-    request.setPostalCode(postalCode.trim());
-    request.setScheduledDate(scheduledDate.trim());
-    request.setAppointmentType(appointmentType);
-    request.setSender(account);
-    request.setStatus("Scheduled");
-    request.setMessage(
-            "Delivery appointment for "
-            + selectedUnit.getSerialNumber()
-    );
-
-    organization.getWorkQueue()
-            .getWorkRequestList()
-            .add(request);
-
-    deliveryOrganization.getWorkQueue()
-            .getWorkRequestList()
-            .add(request);
-
-    account.getWorkQueue()
-            .getWorkRequestList()
-            .add(request);
-
-    JOptionPane.showMessageDialog(
-            this,
-            "Delivery scheduled successfully.",
-            "Success",
-            JOptionPane.INFORMATION_MESSAGE
-    );
-
-    refreshAll();
+        refreshAll();
     }//GEN-LAST:event_btnscheduleDeliveryActionPerformed
 
     private void btnDeactiveActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeactiveActionPerformed
         // TODO add your handling code here:
-          int selectedRow = jTable2.getSelectedRow();
+        int selectedRow = jTable2.getSelectedRow();
 
-    if (selectedRow < 0) {
+        if (selectedRow < 0) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Please select an equipment unit first.",
+                    "No Unit Selected",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        EquipmentUnit selectedUnit
+                = displayedUnits.get(selectedRow);
+
+        int confirm = JOptionPane.showConfirmDialog(
+                this,
+                "Deactivate this equipment unit?",
+                "Confirm Deactivation",
+                JOptionPane.YES_NO_OPTION
+        );
+
+        if (confirm != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        selectedUnit.updateCondition(
+                "Inactive",
+                false
+        );
+
         JOptionPane.showMessageDialog(
                 this,
-                "Please select an equipment unit first.",
-                "No Unit Selected",
-                JOptionPane.WARNING_MESSAGE
+                "Equipment unit deactivated successfully.",
+                "Success",
+                JOptionPane.INFORMATION_MESSAGE
         );
-        return;
-    }
 
-    EquipmentUnit selectedUnit =
-            displayedUnits.get(selectedRow);
-
-    int confirm = JOptionPane.showConfirmDialog(
-            this,
-            "Deactivate this equipment unit?",
-            "Confirm Deactivation",
-            JOptionPane.YES_NO_OPTION
-    );
-
-    if (confirm != JOptionPane.YES_OPTION) {
-        return;
-    }
-
-    selectedUnit.updateCondition(
-            "Inactive",
-            false
-    );
-
-    JOptionPane.showMessageDialog(
-            this,
-            "Equipment unit deactivated successfully.",
-            "Success",
-            JOptionPane.INFORMATION_MESSAGE
-    );
-
-    refreshAll();
+        refreshAll();
     }//GEN-LAST:event_btnDeactiveActionPerformed
 
     private void btnBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackActionPerformed
         // TODO add your handling code here:
-      if (container != null
-            && container.getLayout() instanceof java.awt.CardLayout) {
+        if (container != null
+                && container.getLayout() instanceof java.awt.CardLayout) {
 
-        java.awt.CardLayout layout =
-                (java.awt.CardLayout) container.getLayout();
+            java.awt.CardLayout layout
+                    = (java.awt.CardLayout) container.getLayout();
 
-        layout.previous(container);
-      }
-        
+            layout.previous(container);
+        }
+
     }//GEN-LAST:event_btnBackActionPerformed
 
     private Organization findDeliveryOrganization() {
 
-    for (business.network.Network network
-            : system.getNetworkList()) {
+        for (business.network.Network network
+                : system.getNetworkList()) {
 
-        for (Enterprise ent
-                : network.getEnterpriseDirectory()
-                        .getEnterpriseList()) {
+            for (Enterprise ent
+                    : network.getEnterpriseDirectory()
+                            .getEnterpriseList()) {
 
-            if (ent.getEnterpriseType()
-                    == Enterprise.EnterpriseType.LogisticsAndInsurance) {
+                if (ent.getEnterpriseType()
+                        == Enterprise.EnterpriseType.LogisticsAndInsurance) {
 
-                for (Organization org
-                        : ent.getOrganizationDirectory()
-                                .getOrganizationList()) {
+                    for (Organization org
+                            : ent.getOrganizationDirectory()
+                                    .getOrganizationList()) {
 
-                    if (org.getName().contains(
-                            "Regional Delivery Dispatch")) {
-                        return org;
+                        if (org.getName().contains(
+                                "Regional Delivery Dispatch")) {
+                            return org;
+                        }
                     }
                 }
             }
         }
+
+        return null;
     }
 
-    return null;
-}
-    
     private void refreshAll() {
-       displayedModels.clear();
-    displayedUnits.clear();
+        displayedModels.clear();
+        displayedUnits.clear();
 
-    DefaultTableModel modelTable =
-            (DefaultTableModel) jTable1.getModel();
+        DefaultTableModel modelTable
+                = (DefaultTableModel) jTable1.getModel();
 
-    DefaultTableModel unitTable =
-            (DefaultTableModel) jTable2.getModel();
+        DefaultTableModel unitTable
+                = (DefaultTableModel) jTable2.getModel();
 
-    modelTable.setRowCount(0);
-    unitTable.setRowCount(0);
+        modelTable.setRowCount(0);
+        unitTable.setRowCount(0);
 
-    for (EquipmentModel model :
-            enterprise.getEquipmentCatalog()
-                    .getModelList()) {
+        for (EquipmentModel model
+                : enterprise.getEquipmentCatalog()
+                        .getModelList()) {
 
-        displayedModels.add(model);
+            displayedModels.add(model);
 
-        int totalUnits = 0;
-        int activeUnits = 0;
+            int totalUnits = 0;
+            int activeUnits = 0;
 
-        for (EquipmentUnit unit :
-                enterprise.getUnitInventory()) {
+            for (EquipmentUnit unit
+                    : enterprise.getUnitInventory()) {
 
-            if (unit.getModel() == model) {
-                totalUnits++;
+                if (unit.getModel() == model) {
+                    totalUnits++;
 
-                if (!"Inactive".equalsIgnoreCase(
-                        unit.getCurrentCondition())) {
-                    activeUnits++;
+                    if (!"Inactive".equalsIgnoreCase(
+                            unit.getCurrentCondition())) {
+                        activeUnits++;
+                    }
                 }
             }
-        }
 
-        modelTable.addRow(new Object[]{
-            model.getModelId(),
-            model.getModelName(),
-            model.getSupplierName(),
-            model.getCategoryName(),
-            String.format(
+            modelTable.addRow(new Object[]{
+                model.getModelId(),
+                model.getModelName(),
+                model.getSupplierName(),
+                model.getCategoryName(),
+                String.format(
                 "$%.2f per day",
                 model.getDailyRentalPrice()
-            ),
-            totalUnits,
-            activeUnits > 0 ? "Active" : "Inactive"
-        });
-    }
+                ),
+                totalUnits,
+                activeUnits > 0 ? "Active" : "Inactive"
+            });
+        }
 
-    for (EquipmentUnit unit :
-            enterprise.getUnitInventory()) {
+        for (EquipmentUnit unit
+                : enterprise.getUnitInventory()) {
 
-        displayedUnits.add(unit);
+            displayedUnits.add(unit);
 
-        String status =
-                unit.getCurrentCondition();
+            String status
+                    = unit.getCurrentCondition();
 
-        String availability =
-                unit.isAvailable()
-                ? "Available"
-                : "Unavailable";
+            String availability
+                    = unit.isAvailable()
+                    ? "Available"
+                    : "Unavailable";
 
-        unitTable.addRow(new Object[]{
-            unit.getSerialNumber(),
-            unit.getModel().getModelName(),
-            unit.getSerialNumber(),
-            status,
-            availability,
-            "Not Scheduled"
-        });
-    }
+            unitTable.addRow(new Object[]{
+                unit.getSerialNumber(),
+                unit.getModel().getModelName(),
+                unit.getSerialNumber(),
+                status,
+                availability,
+                "Not Scheduled"
+            });
+        }
 
     }
 
