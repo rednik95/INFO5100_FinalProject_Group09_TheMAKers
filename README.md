@@ -4,7 +4,7 @@
 
 **A Multi-Enterprise Java Swing Digital Platform for Hybrid Fitness Franchises, Serialized Equipment Lifecycle Management, Last-Mile Freight Logistics & Insurance Adjudication**
 
-[![Course](https://img.shields.io/badge/Course-INFO_5100_AED-crimson?style=for-the-badge)]([https://www.northeastern.edu/](https://www.northeastern.edu/))
+[![Course](https://img.shields.io/badge/Course-INFO_5100_AED-crimson?style=for-the-badge)](https://www.northeastern.edu/)
 [![Java](https://img.shields.io/badge/Java-JDK_17%2B_%7C_19-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](https://openjdk.org/)
 [![UI Framework](https://img.shields.io/badge/UI-Java_Swing_(CardLayout)-0f766e?style=for-the-badge)](https://docs.oracle.com/javase/tutorial/uiswing/)
 [![Persistence](https://img.shields.io/badge/Storage-DB4O_%2B_Java_Faker-1e3a8a?style=for-the-badge)](#)
@@ -30,11 +30,11 @@
 **Team Name:** Group 09 – **The MAKers** (Team of 3)  
 **Instructor:** Prof. Kal Bugrara
 
-| Team Member | NUID | Location / Time Zone | Primary Project Role & Assigned Enterprise |
+| Team Member | NUID | Location / Time Zone | Primary Project Role & Delivered Contributions |
 | :--- | :--- | :--- | :--- |
-| **Kinder Izzo Celemin** | `003947783` | Kingston, ON, Canada (EST) | **Functional Architect & Enterprise 1 Lead:** *GoodLife Fitness Club Enterprise*, System/Enterprise Admin CRUD, RBAC Router (`MainJFrame`), `ConfigureASystem` + Java Faker Seeding, `DB4OUtil` Persistence & `NetworkReportingJPanel` |
-| **Astrid Noizillier** | `003942977` | Paris, France (CET) | **Object/Data Designer & Enterprise 2 Lead:** *FlexGear Equipment & Maintenance Enterprise* (Catalog, Inventory, Rental Desk & Maintenance Scope). Implemented the **WR3 Request Inspection** flow (Inventory Specialist → Maintenance Technician) with closed-inspection guards, unit availability & double-dispatch checks for **WR4**, `AppValidator` form validation (customer name/email/age, postal code, delivery date), and fresh-clone build fixes (Java 17 target, db4o classpath, `--add-opens` flags) |
-| **Mayu Rocha Yamada** | `003997556` | Los Angeles, CA, USA (PST) | **UI/Workflow Lead & Enterprise 3 Lead:** *Logistics & Wellness Protection Enterprise*, Service-Area Dispatch, Insurance Claims Adjudication, `AppValidator` & Email Notification Integration |
+| **Kinder Izzo Celemin** | `003947783` | Kingston, ON, Canada (EST) | **Functional Architect & Enterprise 1 Lead:** *GoodLife Fitness Club Enterprise*, Composite Core Models, RBAC Router (`MainJFrame`), Upgraded 3-Tab `SystemAdminWorkAreaJPanel` (with search & cross-tier role reassignment), `EnterpriseAdminWorkAreaJPanel` KPI Hub + Org/Employee/Account CRUD (with inline employee creation), `ConfigureASystem` + Java Faker Seeding, `DB4OUtil` Persistence & 4-Tab `NetworkReportingJPanel` |
+| **Astrid Noizillier** | `003942977` | Paris, France (CET) | **Object/Data Designer & Enterprise 2 Lead:** *FlexGear Equipment & Maintenance Enterprise* (Catalog, Inventory, Rental Desk & Maintenance Scope). Implemented the **WR3 Request Inspection** flow (Inventory Specialist → Maintenance Technician) with closed-inspection guards, unit availability & double-delivery checks for **WR4**, `AppValidator` form validations (customer name/email/age, postal code, future delivery date), **DB4O static ID counter persistence** (`EcoSystem.saveIdCounters()` / `restoreIdCounters()`), and fresh-clone build fixes (JDK 17 target, db4o classpath, `--add-opens` flags) |
+| **Mayu Rocha Yamada** | `003997556` | Los Angeles, CA, USA (PST) | **UI/Workflow Lead & Enterprise 3 Lead:** *Logistics & Wellness Protection Enterprise*, Service-Area Postal-Prefix Dispatch (`DeliveryCoordinatorWorkAreaJPanel`), Insurance & Subsidy Adjudication (`InsuranceClaimsSpecialistWorkAreaJPanel`), Centralized `AppValidator` Utility & Asynchronous **Mailtrap REST API** Email Notification Integration (`EmailNotificationService`) |
 
 ---
 
@@ -69,29 +69,29 @@ Built on the recursive **Composite Design Pattern** (`EcoSystem` → `Network` �
 
 | Enterprise (3) | Organization (6) | Unique Operational Role (8) | Core Work Area Responsibilities |
 | :--- | :--- | :--- | :--- |
-| **1. GoodLife Fitness Club Enterprise** | **Org 1:** Member Subscriptions Org | **Role 1:** Membership Advisor | Registers customers, assigns subscription plans, applies soft-deletes (`Inactive`), and submits fitness assessment (`WR1`) or wellness subsidy (`WR6`) requests. |
-| **1. GoodLife Fitness Club Enterprise** | **Org 2:** Club Floor Operations Org | **Role 2:** Personal Trainer | Evaluates member fitness assessments (`WR1`), sets workout goals, and recommends commercial or home-rental equipment categories. |
-| **1. GoodLife Fitness Club Enterprise** | **Org 2:** Club Floor Operations Org | **Role 3:** Franchise Club Manager | Monitors club floor utilization, places franchisee/member equipment rental orders (`WR2`) with FlexGear, and tracks club revenue share. |
-| **2. FlexGear Equipment & Maintenance Enterprise** | **Org 3:** Equipment Catalog & Rental Org | **Role 4:** Rental Order Coordinator | Reviews incoming equipment rental orders (`WR2`), approves/rejects orders, calculates fees, and triggers automated email notifications. |
-| **2. FlexGear Equipment & Maintenance Enterprise** | **Org 3:** Equipment Catalog & Rental Org | **Role 5:** Inventory Specialist | Manages the approved equipment catalog, supplier references, and serialized unit stock; dispatches inspections (`WR3`) and courier delivery appointments (`WR4`). |
-| **2. FlexGear Equipment & Maintenance Enterprise** | **Org 4:** Equipment Inspection & Repair Org | **Role 6:** Maintenance Technician | Performs mechanical safety inspections (`WR3`) before and after every rental, updates unit condition history, and flags damaged units. |
-| **3. Logistics & Wellness Protection Enterprise** | **Org 5:** Regional Delivery Dispatch Org | **Role 7:** Delivery Coordinator | Matches postal prefixes to regional delivery service areas, completes customer delivery/pickup appointments (`WR4`) with email alerts, and files return damage claims (`WR5`). |
-| **3. Logistics & Wellness Protection Enterprise** | **Org 6:** Wellness & Damage Claims Org | **Role 8:** Insurance Claims Specialist | Adjudicates rental equipment damage claims (`WR5`) and corporate health-plan wellness subsidies (`WR6`), triggering automated settlement/rebate email notifications. |
+| **1. GoodLife Fitness Club Enterprise** | **Org 1:** Member Subscriptions Org | **Role 1:** Membership Advisor | Registers validated customers, assigns subscription plans, applies soft-deletes (`Inactive`), and submits fitness assessment (`WR1`) or wellness subsidy (`WR6`) requests. |
+| **1. GoodLife Fitness Club Enterprise** | **Org 2:** Club Floor Operations Org | **Role 2:** Personal Trainer | Evaluates member fitness assessments (`WR1`), records trainer notes, and recommends commercial or home-rental equipment categories. |
+| **1. GoodLife Fitness Club Enterprise** | **Org 2:** Club Floor Operations Org | **Role 3:** Franchise Club Manager | Selects franchise clubs and equipment models, estimates rental fees, and places cross-enterprise equipment rental orders (`WR2`) with FlexGear. |
+| **2. FlexGear Equipment & Maintenance Enterprise** | **Org 3:** Equipment Catalog & Rental Org | **Role 4:** Rental Order Coordinator | Reviews incoming equipment rental orders (`WR2`), approves/rejects orders, queues pre-rental inspections (`WR3`), and triggers automated Mailtrap email alerts. |
+| **2. FlexGear Equipment & Maintenance Enterprise** | **Org 3:** Equipment Catalog & Rental Org | **Role 5:** Inventory Specialist | Manages the approved equipment catalog and serialized unit stock; dispatches inspections (`WR3`), enforces availability & date/postal guards, soft-deletes retired units, and dispatches courier appointments (`WR4`). |
+| **2. FlexGear Equipment & Maintenance Enterprise** | **Org 4:** Equipment Inspection & Repair Org | **Role 6:** Maintenance Technician | Performs mechanical safety inspections (`WR3`) before and after rentals, updates unit condition & availability, and blocks duplicate edits on closed inspections. |
+| **3. Logistics & Wellness Protection Enterprise** | **Org 5:** Regional Delivery Dispatch Org | **Role 7:** Delivery Coordinator | Auto-matches postal prefixes to regional courier partners, completes delivery/pickup appointments (`WR4`) with Mailtrap alerts, and files return damage claims (`WR5`). |
+| **3. Logistics & Wellness Protection Enterprise** | **Org 6:** Wellness & Damage Claims Org | **Role 8:** Insurance Claims Specialist | Adjudicates rental equipment damage claims (`WR5`) and corporate health-plan wellness subsidies (`WR6`), updating enterprise payout totals and triggering Mailtrap email alerts. |
 
 ---
 
 ## 🔄 Work Request Routing Matrix
 
-All 6 work requests inherit from the abstract `WorkRequest` class and enforce explicit status lifecycle transitions (`Requested / Submitted` → `Assigned / Under Review` → `Approved / Completed / Settled` or `Rejected / Cancelled`):
+All 6 work requests inherit from the abstract `WorkRequest` class and use explicit, actionable status transitions implemented directly in the Swing UI:
 
-| ID | WorkRequest Subclass | Routing Scope | Sender Role (Origin Org) | Receiver Role (Target Org) | Payload & Status Flow |
+| ID | WorkRequest Subclass | Routing Scope | Sender Role (Origin Org) | Receiver Role (Target Org) | Payload & Implemented Status Flow |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **WR1** | `FitnessAssessmentWorkRequest` | **Cross-Organization** *(Within Ent 1)* | Membership Advisor *(Org 1)* | Personal Trainer *(Org 2)* | Customer profile, fitness goal, target weekly hours, recommended equipment category. |
-| **WR2** | `EquipmentRentalOrderWorkRequest` | **Cross-Enterprise** *(Ent 1 → Ent 2)* | Franchise Club Manager *(Org 2, Ent 1)* | Rental Order Coordinator *(Org 3, Ent 2)* | Order ID, franchisee club, requested model, rental duration days, calculated rental fee. |
-| **WR3** | `EquipmentInspectionWorkRequest` | **Cross-Organization** *(Within Ent 2)* | Rental Desk / Inventory *(Org 3)* | Maintenance Technician *(Org 4)* | Serialized unit, pre-/post-rental condition grade, `isSafetyPassed` boolean, tech notes. |
-| **WR4** | `DeliveryAppointmentWorkRequest` | **Cross-Enterprise** *(Ent 2 → Ent 3)* | Inventory Specialist *(Org 3, Ent 2)* | Delivery Coordinator *(Org 5, Ent 3)* | Assigned serial unit, postal service area, delivery/pickup type, scheduled date, delay hours. |
-| **WR5** | `EquipmentDamageClaimWorkRequest` | **Cross-Organization** *(Within Ent 3)* | Delivery Coordinator *(Org 5)* | Insurance Claims Specialist *(Org 6)* | Damaged serial unit, pickup inspection report, repair cost estimate, approved indemnity payout. |
-| **WR6** | `WellnessSubsidyClaimWorkRequest` | **Cross-Enterprise** *(Ent 1 → Ent 3)* | Membership Advisor *(Org 1, Ent 1)* | Insurance Claims Specialist *(Org 6, Ent 3)* | Customer profile, employer policy number, requested subsidy amount, approved rebate rate. |
+| **WR1** | `FitnessAssessmentWorkRequest` | **Cross-Organization** *(Within Ent 1)* | Membership Advisor *(Org 1)* | Personal Trainer *(Org 2)* | Customer profile, fitness goal, target weekly hours, recommended equipment category.<br>`Requested / Assigned` → `Completed` |
+| **WR2** | `EquipmentRentalOrderWorkRequest` | **Cross-Enterprise** *(Ent 1 → Ent 2)* | Franchise Club Manager *(Org 2, Ent 1)* | Rental Order Coordinator *(Org 3, Ent 2)* | Order ID, franchise club, requested model, rental duration days, calculated rental fee.<br>`Submitted` → `Approved` / `Rejected` |
+| **WR3** | `EquipmentInspectionWorkRequest` | **Cross-Organization** *(Within Ent 2)* | Rental Desk / Inventory *(Org 3)* | Maintenance Technician *(Org 4)* | Serialized unit, pre-/post-rental condition grade, `isSafetyPassed` boolean, tech notes.<br>`Pending Inspection` → `Certified` / `Failed - Repair Required` |
+| **WR4** | `DeliveryAppointmentWorkRequest` | **Cross-Enterprise** *(Ent 2 → Ent 3)* | Inventory Specialist *(Org 3, Ent 2)* | Delivery Coordinator *(Org 5, Ent 3)* | Assigned serial unit, address, postal code, delivery/pickup type, scheduled date, delay hours.<br>`Scheduled` → `Delivered` / `Completed` / `Damage Claim Filed (WR5)` |
+| **WR5** | `EquipmentDamageClaimWorkRequest` | **Cross-Organization** *(Within Ent 3)* | Delivery Coordinator *(Org 5)* | Insurance Claims Specialist *(Org 6)* | Damaged serial unit, damage description, repair cost estimate, approved payout, `isClaimApproved`.<br>`Claim Filed` → `Settled` / `Rejected` |
+| **WR6** | `WellnessSubsidyClaimWorkRequest` | **Cross-Enterprise** *(Ent 1 → Ent 3)* | Membership Advisor *(Org 1, Ent 1)* | Insurance Claims Specialist *(Org 6, Ent 3)* | Customer profile, policy number, requested subsidy amount, approved rebate rate, `isPolicyVerified`.<br>`Requested / Submitted` → `Rebate Applied` / `Rejected` |
 
 ---
 
@@ -103,7 +103,7 @@ All 6 work requests inherit from the abstract `WorkRequest` class and enforce ex
 flowchart TB
     subgraph UI["1. Java Swing Presentation Layer (src/ui/ - CardLayout Views)"]
         LoginUI["MainJFrame Login & Session Router"]
-        AdminUI["SystemAdmin & EnterpriseAdmin CRUD JPanels"]
+        AdminUI["SystemAdmin (3-Tab CRUD) & EnterpriseAdmin (KPI Hub + CRUD) JPanels"]
         GoodLifeUI["GoodLife WorkAreas: Advisor, Trainer, Club Manager"]
         FlexGearUI["FlexGear WorkAreas: Rental Desk, Inventory, Maintenance"]
         LogisticsUI["Logistics & Insurance WorkAreas: Delivery, Claims"]
@@ -123,15 +123,15 @@ flowchart TB
 
     subgraph Data["4. Data Seeding, Persistence & External APIs"]
         FakerMod["ConfigureASystem + Java Faker Seeder"]
-        DB4O["DB4OUtil Object Persistence (DataBank.db4o)"]
+        DB4O["DB4OUtil Object Persistence (DataBank.db4o + Saved ID Counters)"]
         EmailAPI["EmailNotificationService (Mailtrap REST API via JDK HttpClient)"]
     end
 
     LoginUI --> RBAC
     RBAC --> AdminUI & GoodLifeUI & FlexGearUI & LogisticsUI
     AdminUI --> ReportUI
-    GoodLifeUI & FlexGearUI & LogisticsUI --> Validator
-    Validator --> WQ & Models
+    AdminUI & GoodLifeUI & FlexGearUI & LogisticsUI --> Validator
+    Validator --> Eco & WQ & Models
     ReportUI --> Eco & WQ & Models
     Eco <--> DB4O
     FakerMod --> Eco
@@ -173,21 +173,21 @@ classDiagram
     LogisticsAndInsuranceEnterprise "1" *-- "*" DeliveryServiceArea
 ```
 
-*(Full high-resolution PDF versions of both the **High-Level Component Diagram** and the **Detailed UML Class Diagram** with all attributes, methods, and relationships are included in the repository root and submitted on Canvas.)*
+*(Full high-resolution PDF versions of both the **High-Level Component Diagram** and the **Detailed UML Class Diagram**—including `EcoSystem.saveIdCounters()` / `restoreIdCounters()` and all class attributes, methods, and multiplicities—are included in the repository root and submitted on Canvas.)*
 
 ---
 
 ## ⚙️ Installation & Setup Instructions
 
 ### Prerequisites
-* **Java Development Kit (JDK):** Version **17** or **19+**
+* **Java Development Kit (JDK):** Version **17** or **19+** (`nbproject/project.properties` targets `javac.source=17` / `javac.target=17`)
 * **IDE:** **Apache NetBeans 16+** (supports Ant `build.xml` and `.form` GUI files)
 * **Version Control:** **Git**
 * **Bundled Libraries (`INFO5100_FinalProject_Group09_TheMAKers/lib/`):**
   * `javafaker-1.0.2.jar`, `snakeyaml-1.23.jar`, `commons-lang3-3.5.jar`, `generex-1.0.2.jar`, `automaton-1.11-8.jar` (Automated realistic data generation)
   * `db4o-all-8.0.249.jar` (Object-oriented database persistence into `DataBank.db4o`)
-  * `javax.mail-1.6.2.jar` & `activation-1.1.1.jar` (Optional SMTP mail library)
-  * *Email Delivery:* Built-in JDK 17+ `java.net.http.HttpClient` calling the **Mailtrap Email Sending REST API** (`[https://send.api.mailtrap.io/api/send](https://send.api.mailtrap.io/api/send)`)
+  * `javax.mail-1.6.2.jar` & `activation-1.1.1.jar` (Bundled optional SMTP mail support)
+  * *Email Delivery:* Built-in JDK 17+ `java.net.http.HttpClient` calling the **Mailtrap Email Sending REST API** (`https://send.api.mailtrap.io/api/send`)
 
 ### Step-by-Step Setup
 1. **Clone the Repository:**
@@ -198,19 +198,19 @@ classDiagram
 2. **Open the Project in Apache NetBeans:**
    * Launch **Apache NetBeans 16+**.
    * Navigate to **File > Open Project...** and select the `INFO5100_FinalProject_Group09_TheMAKers` subfolder.
-3. **Verify JDK 17/19 VM Options for DB4O:**
-   * Right-click the project → **Properties → Run → VM Options** and confirm the following flags are set so DB4O 8.0 can serialize the `EcoSystem` object graph on JDK 17+:
-```text
---add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED --add-opens java.base/java.io=ALL-UNNAMED --add-opens java.base/java.lang.reflect=ALL-UNNAMED
-```
+3. **Verify JDK 17+ VM Options for DB4O (Pre-Configured in `nbproject/project.properties`):**
+   * `run.jvmargs` is already configured with the required reflection flags for DB4O 8.0 on JDK 17+:
+     ```text
+     --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED --add-opens java.base/java.io=ALL-UNNAMED --add-opens java.base/java.lang.reflect=ALL-UNNAMED
+     ```
 4. **(Optional) Configure Mailtrap API Token via Environment Variable:**
-   * If you want live transactional emails delivered through your own Mailtrap Sending API token, set `MAILTRAP_API_TOKEN` in your OS environment (if omitted or offline, `EmailNotificationService` safely falls back without crashing Swing).
+   * To send live transactional emails through your own Mailtrap Sending API account, set `MAILTRAP_API_TOKEN` in your OS environment variables and restart NetBeans (if omitted or offline, `EmailNotificationService` safely logs a fallback without crashing Swing).
 5. **Clean and Build the Project:**
    * Right-click the project in the **Projects** pane and select **Clean and Build** (`Shift + F11`).
    * Verify the console outputs `BUILD SUCCESSFUL` with zero errors.
 6. **Run the Application:**
    * Right-click `src/ui/MainJFrame.java` and select **Run File** (`Shift + F6`), or click **Run Project** (`F6`).
-   * *(Tip: Delete `DataBank.db4o` from the project root if you want `ConfigureASystem` to generate a brand-new seeded dataset on next launch.)*
+   * *(Tip: Delete `DataBank.db4o` from the project folder if you want `ConfigureASystem` to generate a brand-new Faker-seeded dataset on next launch.)*
 
 ---
 
@@ -245,37 +245,41 @@ When a user enters credentials in `MainJFrame`, the authentication engine traver
 ## ✨ Key Features & Engineering Highlights
 
 * **🌱 Automated Java Faker Seeding (`ConfigureASystem.java`):** Automatically generates **105** realistic customer profiles, **15** GoodLife franchise clubs, **44** serialized equipment units across 4 categories (*Cardio, Strength, Combat, Rowing*), **8** regional postal delivery service areas, and **54** polymorphic work requests across all 6 queues (`WR1`–`WR6`).
-* **💾 DB4O Object Persistence (`DB4OUtil.java`):** Serializes and deserializes the complete `EcoSystem` object graph to `DataBank.db4o` on startup, logout, and window close, preserving all newly created accounts, work requests, and status transitions across restarts.
+* **💾 DB4O Object Persistence + Saved Static ID Counters (`DB4OUtil.java`, `EcoSystem.java`):** Serializes and deserializes the complete `EcoSystem` object graph to `DataBank.db4o` on startup, logout, and window close. Because DB4O does not serialize `static` fields, `EcoSystem.saveIdCounters()` snapshots all 8 static ID counters (`WorkRequest`, `EquipmentRentalOrderWorkRequest`, `Employee`, `Organization`, `CustomerProfile`, `EquipmentModel`, `SubscriptionPlan`, `DeliveryServiceArea`) before saving and `restoreIdCounters()` restores them on load—preventing duplicate IDs after restarts.
+* **🛠️ Full-Featured Admin CRUD Consoles (`SystemAdminWorkAreaJPanel`, `EnterpriseAdminWorkAreaJPanel`):** System Admin provides a 3-tab searchable console (**Accounts & Admins**, **Enterprises**, **Networks**) with Add/Modify/Delete and cross-tier role/scope reassignment. Enterprise Admin provides a 4-KPI dashboard hub with live organization preview plus upgraded **Manage Organizations**, **Manage Employees**, and **Manage User Accounts** panels (with masked passwords, live search, and `+ Create New Employee...` inline provisioning).
 * **📊 4-Tab Network-Level KPI Reporting Dashboard (`NetworkReportingJPanel.java`):** Accessible from `SystemAdminWorkAreaJPanel` → **Network Reporting & KPI Analytics**, displaying 4 executive KPI summary cards and 4 live-refreshing tabs:
   1. **Category Utilization & Volume:** Fleet availability, rented days, revenue, and visual `JProgressBar` utilization charts by category.
-  2. **Franchise Revenue & Models:** Gross rental revenue, calculated GoodLife franchisee revenue share by club, and order volume by equipment model.
+  2. **Franchise Revenue & Models:** Gross rental revenue, calculated GoodLife franchisee revenue share (25%) by club, and order volume by equipment model.
   3. **Delivery Partner Delays:** Scheduled vs. delivered appointments and average delay hours per regional service-area partner.
   4. **Claims & WorkQueue Health:** Wellness subsidy (`WR6`) and damage claim (`WR5`) approval ratios plus cross-enterprise throughput across `WR1`–`WR6`.
-* **📧 Asynchronous Mailtrap API Email Alerts (`EmailNotificationService.java`):** Uses JDK 17+ `HttpClient` on a background daemon thread to send real-time notifications via the Mailtrap Sending API when `WR2` rental orders, `WR4` deliveries, `WR5` damage claims, or `WR6` wellness subsidies are processed—with live delivery verification in Mailtrap Email Logs and safe console fallback if offline.
-* **🛡️ Non-Destructive Soft-Deletion & Strict Validations (`AppValidator.java`):** Entities with transaction histories (`CustomerProfile`, `EquipmentUnit`, rental orders) transition to `Inactive` / `Cancelled` instead of hard deletion. Forms enforce null checks, regex patterns (email, postal code, serial IDs), and bounds checks across 4+ primitive types (`int`, `double`, `float`, `boolean`).
+* **📧 Asynchronous Mailtrap REST API Email Alerts (`EmailNotificationService.java`):** Uses JDK 17+ `java.net.http.HttpClient` over HTTPS on a background daemon thread to send real-time notifications via the Mailtrap Sending API when `WR2` rental orders, `WR4` deliveries, `WR5` damage claims, or `WR6` wellness subsidies are processed—with live verification in Mailtrap Email Logs and safe console fallback if offline.
+* **🛡️ Non-Destructive Soft-Deletion & Strict Validations (`AppValidator.java`):** Entities with transaction histories (`CustomerProfile`, `EquipmentUnit`) transition to `Inactive` instead of hard deletion. Forms enforce null checks, regex patterns (email, postal code, serial IDs, names, usernames, strong 8+ char passwords), workflow state guards, and bounds checks across 4 primitive types (`int`, `double`, `float`, `boolean`).
 
 ---
 
 ## 🚀 Usage Instructions & End-to-End Demo Walkthrough
 
-1. **Step 1 – Member Onboarding & Subsidy Request (`advisor1`):**
-   * Log in as `advisor1` (`Pass@123`). Register a new member with validated email, age, and subscription plan.
-   * Submit a cross-enterprise **Wellness Subsidy Claim (`WR6`)** to Enterprise 3 and dispatch a cross-organization **Fitness Assessment (`WR1`)** to the Personal Trainer in Org 2.
-2. **Step 2 – Fitness Prescription & Franchise Equipment Order (`trainer1` & `clubmgr1`):**
-   * Log in as `trainer1` to complete `WR1` with an equipment category recommendation.
+1. **Step 1 – System & Enterprise Admin CRUD (`sysadmin` & `goodlife_admin`):**
+   * Log in as `sysadmin` (`Admin@123`) to search, add, modify/reassign roles, or delete accounts, enterprises, and networks across the 3-tab console.
+   * Log in as `goodlife_admin` (`Admin@123`) to view live enterprise KPI cards and manage Organizations, Employees, and User Accounts (including inline `+ Create New Employee...`).
+2. **Step 2 – Member Onboarding, Assessment & Subsidy Request (`advisor1`):**
+   * Log in as `advisor1` (`Pass@123`). Register a new member with validated name, email, age (16–100), and subscription plan, and test soft-deletion (`Inactive`).
+   * Submit a cross-enterprise **Wellness Subsidy Claim (`WR6`)** and a cross-organization **Fitness Assessment (`WR1`)**.
+3. **Step 3 – Fitness Prescription & Franchise Equipment Order (`trainer1` & `clubmgr1`):**
+   * Log in as `trainer1` to complete `WR1` with trainer notes and equipment recommendations.
    * Log in as `clubmgr1` and place a cross-enterprise `EquipmentRentalOrderWorkRequest` (**WR2**) to FlexGear (`Org 3`).
-3. **Step 3 – Order Approval, Safety Inspection & Inventory Allocation (`rentalcoord1`, `tech1`, `inventory1`):**
-   * Log in as `rentalcoord1` to approve `WR2` (triggering an automated Mailtrap email alert).
-   * Log in as `inventory1`, select a unit and click **Request Inspection** to send a cross-organization `EquipmentInspectionWorkRequest` (**WR3**) to the Maintenance Technician (`Org 4`). The unit is held as unavailable until it is inspected.
-   * Log in as `tech1` to pass or fail pending inspections (`WR3`). Passing sets `isSafetyPassed = true` and returns the unit to available stock; failing marks it for repair.
-   * Log in as `inventory1` to assign an inspected serialized unit and dispatch a cross-enterprise `DeliveryAppointmentWorkRequest` (**WR4**) to Enterprise 3 (`Org 5`).
-4. **Step 4 – Regional Courier Dispatch & Damage Claim Filing (`delivery1`):**
+4. **Step 4 – Order Approval, Safety Inspection & Inventory Allocation (`rentalcoord1`, `inventory1`, `tech1`):**
+   * Log in as `rentalcoord1` to approve `WR2` (queuing a pre-rental `WR3` safety check and firing an automated Mailtrap email alert).
+   * Log in as `inventory1`, select a unit, and click **Request Inspection** to send a cross-organization `EquipmentInspectionWorkRequest` (**WR3**) to the Maintenance Technician (`Org 4`). The unit is held as unavailable until inspected.
+   * Log in as `tech1` to pass or fail pending inspections (`WR3`). Passing sets `isSafetyPassed = true` and returns the unit to available stock; closed inspections cannot be processed twice.
+   * Log in as `inventory1` to assign an available safety-cleared unit and dispatch a cross-enterprise `DeliveryAppointmentWorkRequest` (**WR4**) to Enterprise 3 (`Org 5`).
+5. **Step 5 – Regional Courier Dispatch & Damage Claim Filing (`delivery1`):**
    * Log in as `delivery1`, verify automatic postal-prefix courier partner matching, and either mark `WR4` **Delivered** (sending a delivery alert email) or file a cross-organization **Equipment Damage Claim (`WR5`)** to `Org 6`.
-5. **Step 5 – Insurance & Wellness Subsidy Adjudication (`claims1`):**
+6. **Step 6 – Insurance & Wellness Subsidy Adjudication (`claims1`):**
    * Log in as `claims1` to approve/settle both `WR5` damage claims and `WR6` corporate wellness subsidies (triggering Mailtrap email notifications and updating enterprise payout totals).
-6. **Step 6 – System Admin CRUD & Network KPI Review (`sysadmin`):**
-   * Log in as `sysadmin` (`Admin@123`), test Network/Enterprise/Enterprise Admin management, and click **Network Reporting & KPI Analytics** to review live utilization bars, franchise revenue share, courier delays, and claim approval metrics.
-   * Click **Logout** to persist all changes to `DataBank.db4o`.
+7. **Step 7 – Network KPI Review & DB4O Restart Verification (`sysadmin`):**
+   * Log in as `sysadmin` (`Admin@123`) and click **Network Reporting & KPI Analytics** to inspect all 4 tabs.
+   * Click **Logout**, close the application completely, and relaunch `MainJFrame.java` to verify all changes and sequential ID counters persist cleanly in `DataBank.db4o`.
 
 ---
 
@@ -283,31 +287,32 @@ When a user enters credentials in `MainJFrame`, the authentication engine traver
 
 | Test Case ID | Feature Tested | Test Action / Input | Expected System Result |
 | :--- | :--- | :--- | :--- |
-| **TC-01** | Role-Based Access Control | Log in with `advisor1` vs. `tech1` vs. `claims1` vs. `sysadmin` | Each account routes strictly to its isolated `CardLayout` work area panel with zero unauthorized button access. |
-| **TC-02** | Form Input & Primitive Validation | Submit forms with invalid email `abc`, negative age `-5`, or empty fields | `AppValidator` blocks submission and displays a descriptive `JOptionPane.ERROR_MESSAGE` dialog with zero console stack traces. |
-| **TC-03** | Soft-Delete Integrity | Select an active customer or unit with history and deactivate it | Status transitions to `Inactive`; historical `WorkRequest` rows and `NetworkReportingJPanel` totals remain intact without `NullPointerException`. |
-| **TC-04** | Cross-Enterprise Queue Routing | Submit `WR2` (`clubmgr1`), `WR4` (`inventory1`), and `WR6` (`advisor1`) | Requests immediately populate the target enterprise's organization `WorkQueue` table. |
-| **TC-05** | DB4O Persistence & Faker Seeding | Create a new request, click **Logout**, close the app, and relaunch `MainJFrame` | `DataBank.db4o` reloads all 105 Faker customers, 54+ requests, and the newly created record in its exact updated state. |
-| **TC-06** | Mailtrap API Email Notifications | Approve `WR2` (`rentalcoord1`), `WR5`/`WR6` (`claims1`), or deliver `WR4` (`delivery1`) | Console prints `[Mailtrap API Sent] ... "success":true` and messages appear in `themakers.group9@gmail.com` and Mailtrap Email Logs without freezing the UI. |
-| **TC-07** | WR3 Inspection Workflow | As `inventory1`, select an available unit and click **Request Inspection**, try to schedule a delivery for it, then pass it as `tech1` | The unit becomes unavailable and delivery is blocked until `tech1` passes the inspection. A second request for the same unit and re-processing a closed inspection are both refused. |
-| **TC-08** | Delivery Scheduling Validation | As `inventory1`, schedule a delivery with postal code `@@`, date `2020-01-01`, or a unit that was already dispatched | Each invalid input is rejected with a descriptive error dialog, and a dispatched unit cannot be delivered twice. |
+| **TC-01** | Role-Based Access Control | Log in with `advisor1` vs. `tech1` vs. `claims1` vs. `sysadmin` (plus an invalid password) | Bad passwords are rejected; each valid account routes strictly to its isolated `CardLayout` work area panel. |
+| **TC-02** | Form Input & Primitive Validation | Submit forms with invalid email `abc`, age `10`, weak password, or empty fields | `AppValidator` blocks submission and displays a descriptive `JOptionPane` error dialog with zero console stack traces. |
+| **TC-03** | Soft-Delete Integrity | Select an active customer or equipment unit with history and deactivate it | Status transitions to `Inactive`; historical `WorkRequest` rows and `NetworkReportingJPanel` totals remain intact without `NullPointerException`. |
+| **TC-04** | Cross-Enterprise & Cross-Org Routing | Submit `WR2` (`clubmgr1`), `WR3` (`rentalcoord1`/`inventory1`), `WR4` (`inventory1`), and `WR5` (`delivery1`) | Requests immediately populate the target organization's `WorkQueue` table across boundaries. |
+| **TC-05** | DB4O Persistence & ID Counters | Create new records, click **Logout**, close the JVM, relaunch `MainJFrame`, and create another record | `DataBank.db4o` reloads all 105+ Faker customers, 54+ requests, and restored static ID counters with no duplicate IDs. |
+| **TC-06** | Mailtrap REST API Alerts | Approve `WR2` (`rentalcoord1`), `WR5`/`WR6` (`claims1`), or deliver `WR4` (`delivery1`) | Console prints `[Mailtrap API Sent] ... "success":true` and emails appear in `themakers.group9@gmail.com` and Mailtrap Email Logs without freezing Swing. |
+| **TC-07** | WR3 Inspection Guards | As `inventory1`, click **Request Inspection** on an available unit, try to schedule delivery for it, then pass it as `tech1` and click **Pass** again | Unit becomes unavailable and delivery is blocked until certified; duplicate inspection requests and re-processing closed inspections are both refused. |
+| **TC-08** | Delivery Scheduling Guards | As `inventory1`, schedule delivery with postal code `@@`, past date `2020-01-01`, or an already-dispatched unit | Invalid inputs are rejected with descriptive dialogs, and dispatched units cannot be scheduled twice. |
+| **TC-09** | Admin CRUD & Role Reassignment | As `sysadmin`, search/add/modify (change role & scope)/delete a test account; as `goodlife_admin`, create an account via `+ Create New Employee...` | Account moves to the target organization with its new role, KPI counts refresh automatically, and deleting the last System Admin is blocked. |
 
 ---
 
 ## 🛠️ Challenges & Solutions
 
-1. **Running DB4O 8.0 on Modern JDK 17/19:**
-   * *Challenge:* JDK 17+ enforces strong encapsulation on internal reflection used by `db4o-all-8.0.249.jar`, throwing `InaccessibleObjectException`.
-   * *Solution:* Configured explicit `--add-opens` JVM flags in NetBeans Run Properties and wrapped `DB4OUtil` connection handling with try/finally cleanup and `ConfigureASystem` fallback initialization.
+1. **Running DB4O 8.0 & Preserving Static ID Counters on JDK 17/19:**
+   * *Challenge:* JDK 17+ blocks reflective access used by `db4o-all-8.0.249.jar` (`InaccessibleObjectException`), and DB4O does not serialize `static` counter fields—causing duplicate IDs after restarting.
+   * *Solution:* Pre-configured `--add-opens` VM flags and JDK 17 compile targets in `nbproject/project.properties`, and added `EcoSystem.saveIdCounters()` / `restoreIdCounters()` called automatically inside `DB4OUtil.storeSystem()` and `retrieveSystem()`.
 2. **Reliable Automated Email Delivery Across Campus/Cloud Networks:**
    * *Challenge:* Institutional Microsoft 365 and consumer SMTP relays often block basic SMTP authentication or port 587.
    * *Solution:* Implemented `EmailNotificationService` using JDK 17+'s native `HttpClient` over HTTPS (port 443) against the Mailtrap Email Sending REST API on a background daemon thread, preventing UI freezes and SMTP port blocks.
 3. **Preserving Referential Integrity When Deactivating Entities:**
    * *Challenge:* Physically removing a `CustomerProfile` or `EquipmentUnit` from an `ArrayList` broke historical `WorkRequest` tables and reporting calculations.
-   * *Solution:* Enforced non-destructive soft-deletes (`Inactive` / `Cancelled` status flags) so active dropdowns stay clean while historical analytics remain accurate.
+   * *Solution:* Enforced non-destructive soft-deletes (`Inactive` status flags) so active operations stay clean while historical analytics remain accurate.
 4. **Coordinating Work Across 3 Time Zones (EST, CET, PST):**
    * *Challenge:* Simultaneous edits to shared NetBeans `.form` files inside `src/ui/` can trigger XML merge conflicts.
-   * *Solution:* Locked the shared `src/business/` domain and `WorkRequest` contracts early on `main` and separated individual role panels (`src/ui/*WorkAreaJPanel.java`) by enterprise ownership on feature branches.
+   * *Solution:* Locked the shared `src/business/` domain and `WorkRequest` contracts early on `main` and separated individual role panels (`src/ui/*WorkAreaJPanel.java`) across feature branches.
 
 ---
 
@@ -323,6 +328,6 @@ When a user enters credentials in `MainJFrame`, the authentication engine traver
 
 - [x] **Project Proposal** (`INFO5100_Final_Project_Proposal_GoodLife_FlexGear.docx`) — *Canvas & GitHub*
 - [x] **Presentation Slides** (`GoodLife-FlexGear Final Presentation.pptx`) — *Canvas & GitHub*
-- [x] **High-Level Component Diagram** (`High-Level Component Diagram-2026-11-11-022721.pdf`) — *Canvas & GitHub*
-- [x] **UML Class Diagram** (`UML Class Diagram-2026-11-11-022542.pdf`) — *Canvas & GitHub*
+- [x] **High-Level Component Diagram** (`High-Level_Component_Diagram.pdf`) — *Canvas & GitHub*
+- [x] **UML Class Diagram** (`UML_Class_Diagram.pdf`) — *Canvas & GitHub*
 - [x] **Complete Runnable Java Swing Project Folder** (`INFO5100_FinalProject_Group09_TheMAKers/` with Java Faker seeding on first run and `README.md`; `DataBank.db4o` is generated locally and ignored by Git) — *GitHub*
