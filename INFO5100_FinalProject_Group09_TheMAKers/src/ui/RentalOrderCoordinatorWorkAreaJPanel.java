@@ -105,6 +105,8 @@ public class RentalOrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
 
         inspectionOrg.getWorkQueue().getWorkRequestList().add(wr3);
         account.getWorkQueue().getWorkRequestList().add(wr3);
+        // Take the unit out of service until the technician certifies it
+        targetUnit.updateCondition(targetUnit.getCurrentCondition(), false);
     }
 
     private void notifyOrderSender(EquipmentRentalOrderWorkRequest order, String decision, String note) {
