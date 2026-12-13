@@ -16,6 +16,7 @@ import javax.swing.table.DefaultTableModel;
 import javax.swing.JOptionPane;
 import business.workqueue.WellnessSubsidyClaimWorkRequest;
 import business.workqueue.FitnessAssessmentWorkRequest;
+import business.util.AppValidator;
 
 /**
  * @desc Role 1: Membership Advisor WorkArea (GoodLife Fitness Club Enterprise - Org
@@ -226,7 +227,14 @@ public class MembershipAdvisorWorkAreaJPanel extends javax.swing.JPanel {
             "Enter customer full name:"
     );
 
-    if (name == null || name.trim().isEmpty()) {
+    if (name == null) {
+        return;
+    }
+
+    if (!AppValidator.isValidName(name)) {
+        JOptionPane.showMessageDialog(this,
+                "Please enter a valid name (letters, spaces, . ' - only, 2-50 characters).",
+                "Invalid Name", JOptionPane.ERROR_MESSAGE);
         return;
     }
 
@@ -235,7 +243,14 @@ public class MembershipAdvisorWorkAreaJPanel extends javax.swing.JPanel {
             "Enter customer email:"
     );
 
-    if (email == null || email.trim().isEmpty()) {
+    if (email == null) {
+        return;
+    }
+
+    if (!AppValidator.isValidEmail(email)) {
+        JOptionPane.showMessageDialog(this,
+                "Please enter a valid email address (e.g. name@example.com).",
+                "Invalid Email", JOptionPane.ERROR_MESSAGE);
         return;
     }
 
@@ -249,14 +264,14 @@ public class MembershipAdvisorWorkAreaJPanel extends javax.swing.JPanel {
     try {
         age = Integer.parseInt(ageText.trim());
 
-        if (age <= 0) {
+        if (!AppValidator.isValidAge(age)) {
             throw new NumberFormatException();
         }
 
     } catch (Exception ex) {
         JOptionPane.showMessageDialog(
                 this,
-                "Please enter a valid age.",
+                "\"Please enter a valid age between 16 and 100.\"",
                 "Invalid Age",
                 JOptionPane.WARNING_MESSAGE
         );
