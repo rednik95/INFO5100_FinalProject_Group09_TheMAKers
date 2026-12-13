@@ -369,7 +369,20 @@ public class InventorySpecialistWorkAreaJPanel extends javax.swing.JPanel {
                 appointmentOptions,
                 appointmentOptions[0]
         );
-
+        if (appointmentType.equals("Return Pickup")) {
+            // A pickup only makes sense for a unit that is currently at a customer
+            DeliveryAppointmentWorkRequest lastAppointment
+                    = findLatestAppointment(selectedUnit);
+            if (lastAppointment == null
+                    || !"Delivery".equals(lastAppointment.getAppointmentType())
+                    || !"Delivered".equals(lastAppointment.getStatus())) {
+                JOptionPane.showMessageDialog(this,
+                        "Unit " + selectedUnit.getSerialNumber()
+                        + " is not currently at a customer, so it cannot be picked up.",
+                        "Pickup Not Possible", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+        }
         if (appointmentType.equals("Delivery")) {
             String condition = selectedUnit.getCurrentCondition();
             if (!selectedUnit.isAvailable()
@@ -595,6 +608,26 @@ public class InventorySpecialistWorkAreaJPanel extends javax.swing.JPanel {
             }
         }
         return deliveryStatus;
+    }
+
+    /**
+     * Returns the most recent delivery or pickup appointment for a unit, or
+     * null if the unit has never been scheduled.
+     */
+    private DeliveryAppointmentWorkRequest findLatestAppointment(EquipmentUnit unit) {
+        Organization deliveryOrganization = findDeliveryOrganization();
+        DeliveryAppointmentWorkRequest latest = null;
+        if (deliveryOrganization != null) {
+            for (WorkRequest workRequest
+                    : deliveryOrganization.getWorkQueue().getWorkRequestList()) {
+                if (workRequest instanceof DeliveryAppointmentWorkRequest
+                        && ((DeliveryAppointmentWorkRequest) workRequest)
+                                .getAssignedUnit() == unit) {
+                    latest = (DeliveryAppointmentWorkRequest) workRequest;
+                }
+            }
+        }
+        return latest;
     }
 
     private Organization findInspectionOrganization() {
