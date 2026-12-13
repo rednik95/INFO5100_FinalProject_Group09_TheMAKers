@@ -33,7 +33,7 @@
 | Team Member | NUID | Location / Time Zone | Primary Project Role & Assigned Enterprise |
 | :--- | :--- | :--- | :--- |
 | **Kinder Izzo Celemin** | `003947783` | Kingston, ON, Canada (EST) | **Functional Architect & Enterprise 1 Lead:** *GoodLife Fitness Club Enterprise*, System/Enterprise Admin CRUD, RBAC Router (`MainJFrame`), `ConfigureASystem` + Java Faker Seeding, `DB4OUtil` Persistence & `NetworkReportingJPanel` |
-| **Astrid Noizillier** | `003942977` | Paris, France (CET) | **Object/Data Designer & Enterprise 2 Lead:** *FlexGear Equipment & Maintenance Enterprise* (Catalog, Inventory, Rental Desk & Maintenance Scope) |
+| **Astrid Noizillier** | `003942977` | Paris, France (CET) | **Object/Data Designer & Enterprise 2 Lead:** *FlexGear Equipment & Maintenance Enterprise* (Catalog, Inventory, Rental Desk & Maintenance Scope). Implemented the **WR3 Request Inspection** flow (Inventory Specialist → Maintenance Technician) with closed-inspection guards, unit availability & double-dispatch checks for **WR4**, `AppValidator` form validation (customer name/email/age, postal code, delivery date), and fresh-clone build fixes (Java 17 target, db4o classpath, `--add-opens` flags) |
 | **Mayu Rocha Yamada** | `003997556` | Los Angeles, CA, USA (PST) | **UI/Workflow Lead & Enterprise 3 Lead:** *Logistics & Wellness Protection Enterprise*, Service-Area Dispatch, Insurance Claims Adjudication, `AppValidator` & Email Notification Integration |
 
 ---
@@ -263,7 +263,8 @@ When a user enters credentials in `MainJFrame`, the authentication engine traver
    * Log in as `clubmgr1` and place a cross-enterprise `EquipmentRentalOrderWorkRequest` (**WR2**) to FlexGear (`Org 3`).
 3. **Step 3 – Order Approval, Safety Inspection & Inventory Allocation (`rentalcoord1`, `tech1`, `inventory1`):**
    * Log in as `rentalcoord1` to approve `WR2` (triggering an automated Mailtrap email alert).
-   * Log in as `tech1` to execute pre-rental mechanical safety inspections (`WR3`), setting `isSafetyPassed = true`.
+   * Log in as `inventory1`, select a unit and click **Request Inspection** to send a cross-organization `EquipmentInspectionWorkRequest` (**WR3**) to the Maintenance Technician (`Org 4`). The unit is held as unavailable until it is inspected.
+   * Log in as `tech1` to pass or fail pending inspections (`WR3`). Passing sets `isSafetyPassed = true` and returns the unit to available stock; failing marks it for repair.
    * Log in as `inventory1` to assign an inspected serialized unit and dispatch a cross-enterprise `DeliveryAppointmentWorkRequest` (**WR4**) to Enterprise 3 (`Org 5`).
 4. **Step 4 – Regional Courier Dispatch & Damage Claim Filing (`delivery1`):**
    * Log in as `delivery1`, verify automatic postal-prefix courier partner matching, and either mark `WR4` **Delivered** (sending a delivery alert email) or file a cross-organization **Equipment Damage Claim (`WR5`)** to `Org 6`.
@@ -321,4 +322,4 @@ When a user enters credentials in `MainJFrame`, the authentication engine traver
 - [x] **Presentation Slides** (`GoodLife-FlexGear Final Presentation.pptx`) — *Canvas & GitHub*
 - [x] **High-Level Component Diagram** (`High-Level Component Diagram-2026-11-11-022721.pdf`) — *Canvas & GitHub*
 - [x] **UML Class Diagram** (`UML Class Diagram-2026-11-11-022542.pdf`) — *Canvas & GitHub*
-- [x] **Complete Runnable Java Swing Project Folder** (`INFO5100_FinalProject_Group09_TheMAKers/` with Java Faker seeding on first run and `README.md`; `DataBank.db4o` is generated locally and ignored by Git)
+- [x] **Complete Runnable Java Swing Project Folder** (`INFO5100_FinalProject_Group09_TheMAKers/` with Java Faker seeding on first run and `README.md`; `DataBank.db4o` is generated locally and ignored by Git) — *GitHub*
