@@ -2,7 +2,6 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-
 package business.util;
 
 import business.ConfigureASystem;
@@ -42,6 +41,7 @@ public class DB4OUtil {
     public synchronized void storeSystem(EcoSystem system) {
         ObjectContainer conn = createConnection();
         try {
+            system.saveIdCounters();
             conn.store(system);
             conn.commit();
         } finally {
@@ -58,6 +58,7 @@ public class DB4OUtil {
                 system = ConfigureASystem.configure(); // First run: seed with Java Faker
             } else {
                 system = systems.get(systems.size() - 1);
+                system.restoreIdCounters();
             }
             return system;
         } finally {

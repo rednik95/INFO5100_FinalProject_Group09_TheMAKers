@@ -2,16 +2,16 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-
 package business.workqueue;
 
 import business.useraccount.UserAccount;
 import java.util.Date;
+
 /**
  * @desc Abstract superclass for all 6 cross-organization and cross-enterprise
  * workflows. Auto-generates unique request IDs (e.g., WR-2026-001) and tracks
  * lifecycle timestamps.
- * 
+ *
  * @author Kinder Izzo Celemin
  */
 public abstract class WorkRequest {
@@ -82,5 +82,13 @@ public abstract class WorkRequest {
     @Override
     public String toString() {
         return requestId;
+    }
+
+    public static int getIdCounter() {
+        return counter;
+    }
+
+    public static void setIdCounter(int value) {
+        counter = Math.max(counter, value);
     }
 }

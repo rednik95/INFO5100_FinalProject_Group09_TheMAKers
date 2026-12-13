@@ -2,7 +2,6 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-
 package business.domain;
 
 /**
@@ -11,6 +10,7 @@ package business.domain;
  * @author Kinder Izzo Celemin
  */
 public class EquipmentModel {
+
     private String modelId;
     private String modelName;
     private String categoryName; // "Cardio", "Strength", "Combat", "Rowing"
@@ -49,5 +49,13 @@ public class EquipmentModel {
     @Override
     public String toString() {
         return modelName + " (" + categoryName + " - $" + dailyRentalPrice + "/day)";
+    }
+
+    public static int getIdCounter() {
+        return counter;
+    }
+
+    public static void setIdCounter(int value) {
+        counter = Math.max(counter, value);
     }
 }

@@ -2,7 +2,6 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-
 package business.organization;
 
 import business.employee.EmployeeDirectory;
@@ -15,10 +14,11 @@ import java.util.ArrayList;
  * @desc Abstract base class for all organizational units, enterprises, and the
  * root EcoSystem. Provides a dedicated WorkQueue, EmployeeDirectory, and
  * UserAccountDirectory
- * 
+ *
  * @author Kinder Izzo Celemin
  */
 public abstract class Organization {
+
     private int organizationID;
     private String name;
     private WorkQueue workQueue;
@@ -56,7 +56,8 @@ public abstract class Organization {
     /**
      * Polymorphic method implemented by subclasses to declare valid roles for
      * this organization.
-     * @return 
+     *
+     * @return
      */
     public abstract ArrayList<Role> getSupportedRole();
 
@@ -87,5 +88,13 @@ public abstract class Organization {
     @Override
     public String toString() {
         return name;
+    }
+
+    public static int getIdCounter() {
+        return counter;
+    }
+
+    public static void setIdCounter(int value) {
+        counter = Math.max(counter, value);
     }
 }

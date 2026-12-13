@@ -2,7 +2,6 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-
 package business.employee;
 
 /**
@@ -56,5 +55,13 @@ public class Employee {
     @Override
     public String toString() {
         return name;
+    }
+
+    public static int getIdCounter() {
+        return count;
+    }
+
+    public static void setIdCounter(int value) {
+        count = Math.max(count, value);
     }
 }

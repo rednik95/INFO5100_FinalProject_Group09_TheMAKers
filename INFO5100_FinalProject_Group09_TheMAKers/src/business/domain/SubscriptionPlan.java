@@ -2,16 +2,16 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-
 package business.domain;
 
 /**
  * @desc Represents a GoodLife membership tier with primitive types double,
  * float, and int.
- * 
+ *
  * @author Kinder Izzo Celemin
  */
 public class SubscriptionPlan {
+
     private String planId;
     private String planName;
     private double monthlyPrice;
@@ -28,9 +28,9 @@ public class SubscriptionPlan {
     }
 
     /**
-     * @desc Calculates net monthly subscription price after applying promotional or
-     * wellness discounts.
-     * @return 
+     * @desc Calculates net monthly subscription price after applying
+     * promotional or wellness discounts.
+     * @return
      */
     public double calculateNetPrice() {
         return monthlyPrice * (1.0 - discountPercentage);
@@ -63,5 +63,13 @@ public class SubscriptionPlan {
     @Override
     public String toString() {
         return planName + " ($" + String.format("%.2f", calculateNetPrice()) + "/mo)";
+    }
+
+    public static int getIdCounter() {
+        return counter;
+    }
+
+    public static void setIdCounter(int value) {
+        counter = Math.max(counter, value);
     }
 }

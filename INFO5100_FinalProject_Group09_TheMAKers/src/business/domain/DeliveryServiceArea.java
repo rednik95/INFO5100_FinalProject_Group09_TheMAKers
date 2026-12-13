@@ -2,7 +2,6 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-
 package business.domain;
 
 /**
@@ -12,6 +11,7 @@ package business.domain;
  * @author Kinder Izzo Celemin
  */
 public class DeliveryServiceArea {
+
     private String areaId;
     private String partnerName;
     private String regionName;
@@ -54,5 +54,13 @@ public class DeliveryServiceArea {
     @Override
     public String toString() {
         return regionName + " (" + partnerName + " - Prefix: " + postalPrefix + ")";
+    }
+
+    public static int getIdCounter() {
+        return counter;
+    }
+
+    public static void setIdCounter(int value) {
+        counter = Math.max(counter, value);
     }
 }

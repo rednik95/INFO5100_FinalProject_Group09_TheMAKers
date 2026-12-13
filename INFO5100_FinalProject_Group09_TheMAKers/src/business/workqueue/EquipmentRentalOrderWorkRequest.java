@@ -2,7 +2,6 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-
 package business.workqueue;
 
 import business.domain.EquipmentModel;
@@ -62,5 +61,13 @@ public class EquipmentRentalOrderWorkRequest extends WorkRequest {
 
     public double getCalculatedRentalFee() {
         return calculatedRentalFee;
+    }
+
+    public static int getOrderCounter() {
+        return orderCounter;
+    }
+
+    public static void setOrderCounter(int value) {
+        orderCounter = Math.max(orderCounter, value);
     }
 }

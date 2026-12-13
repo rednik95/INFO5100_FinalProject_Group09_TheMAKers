@@ -2,7 +2,6 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-
 package business.domain;
 
 /**
@@ -11,6 +10,7 @@ package business.domain;
  * @author Kinder Izzo Celemin
  */
 public class CustomerProfile {
+
     private String customerId;
     private String fullName;
     private String email;
@@ -89,5 +89,13 @@ public class CustomerProfile {
     @Override
     public String toString() {
         return customerId + " - " + fullName;
+    }
+
+    public static int getIdCounter() {
+        return counter;
+    }
+
+    public static void setIdCounter(int value) {
+        counter = Math.max(counter, value);
     }
 }
