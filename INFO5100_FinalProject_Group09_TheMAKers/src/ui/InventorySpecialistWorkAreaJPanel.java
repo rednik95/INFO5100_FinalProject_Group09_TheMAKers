@@ -19,6 +19,9 @@ import java.util.ArrayList;
 
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
+import business.util.AppValidator;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 /**
  * @desc Role 5: Inventory Specialist WorkArea (FlexGear Enterprise - Org 3).
  * Manages approved equipment catalog models, serialized units, soft-deletes,
@@ -303,17 +306,37 @@ public class InventorySpecialistWorkAreaJPanel extends javax.swing.JPanel {
             "Enter postal code:"
     );
 
-    if (postalCode == null || postalCode.trim().isEmpty()) {
+    if (postalCode == null) {
         return;
     }
 
+    if (!AppValidator.isValidPostalCode(postalCode)) {
+        JOptionPane.showMessageDialog(this,
+                "Please enter a valid postal code (3-10 letters, digits, spaces or dashes).",
+                "Invalid Postal Code", JOptionPane.ERROR_MESSAGE);
+        return;
+    }
     String scheduledDate = JOptionPane.showInputDialog(
             this,
             "Enter delivery date, for example 2026-12-20:"
     );
 
-    if (scheduledDate == null
-            || scheduledDate.trim().isEmpty()) {
+    if (scheduledDate == null) {
+        return;
+    }
+
+    try {
+        LocalDate parsedDate = LocalDate.parse(scheduledDate.trim());
+        if (parsedDate.isBefore(LocalDate.now())) {
+            JOptionPane.showMessageDialog(this,
+                    "The delivery date cannot be in the past.",
+                    "Invalid Date", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+    } catch (DateTimeParseException ex) {
+        JOptionPane.showMessageDialog(this,
+                "Please enter the date in the format YYYY-MM-DD (e.g. 2026-12-20).",
+                "Invalid Date", JOptionPane.ERROR_MESSAGE);
         return;
     }
 
