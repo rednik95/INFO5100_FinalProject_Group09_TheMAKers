@@ -10,34 +10,52 @@ import business.enterprise.Enterprise;
 import business.organization.Organization;
 import business.useraccount.UserAccount;
 import business.util.AppValidator;
+import java.awt.BorderLayout;
 import java.awt.CardLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
 import java.util.ArrayList;
 import java.util.List;
+import javax.swing.BorderFactory;
 import javax.swing.DefaultComboBoxModel;
+import javax.swing.JButton;
+import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
+import javax.swing.border.EmptyBorder;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
 
-
 /**
+ * @desc Enterprise Administrator panel for managing Employees (View, Search,
+ * Add, Update, and Delete) within each Organization of the active Enterprise.
  *
  * @author mayu
  */
 public class ManageEmployeeJPanel extends javax.swing.JPanel {
-    
-    private JPanel container;
-    private Enterprise enterprise;
-    private EcoSystem system;
+
+    private final JPanel container;
+    private final Enterprise enterprise;
+    private final EcoSystem system;
 
     private final List<Organization> orgChoices = new ArrayList<>();
     private final List<Employee> shown = new ArrayList<>();
 
+    private JTextField txtSearch;
+    private JLabel lblModeHint;
 
     /**
      * Creates new form ManageEmployeeJPanel
      */
-     public ManageEmployeeJPanel(JPanel container, Enterprise enterprise, EcoSystem system) {
+    public ManageEmployeeJPanel(JPanel container, Enterprise enterprise, EcoSystem system) {
         this.container = container;
         this.enterprise = enterprise;
         this.system = system;
@@ -46,31 +64,161 @@ public class ManageEmployeeJPanel extends javax.swing.JPanel {
         populateOrganizations();
         refreshTable();
     }
-     
-     
+
+    /**
+     * @desc Builds a clean, properly aligned CRUD layout with search and live
+     * selection hints while keeping NetBeans's guarded initComponents() intact.
+     */
     private void setupUI() {
-        DefaultTableModel design = (DefaultTableModel) jTable1.getModel();
-        String[] cols = new String[design.getColumnCount()];
-        for (int i = 0; i < cols.length; i++) {
-            cols[i] = design.getColumnName(i);
-        }
-        jTable1.setModel(new DefaultTableModel(cols, 0) {
+        jTable1.setModel(new DefaultTableModel(
+                new String[]{"ID", "Name", "Email", "Age", "Has Account"}, 0
+        ) {
             @Override
             public boolean isCellEditable(int r, int c) {
                 return false;
             }
         });
+        jTable1.setRowHeight(24);
         jTable1.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         jTable1.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
                 fillFormFromSelection();
             }
         });
+
+        this.removeAll();
+        this.setLayout(new BorderLayout(10, 10));
+        this.setBorder(new EmptyBorder(14, 16, 14, 16));
+        this.setBackground(new Color(248, 250, 252));
+
+        // --- Header Bar ---
+        JPanel headerPanel = new JPanel(new BorderLayout(10, 4));
+        headerPanel.setOpaque(false);
+
+        jLabel1.setText("Manage Employees");
+        jLabel1.setFont(new Font("Helvetica Neue", Font.BOLD, 18));
+        jLabel1.setForeground(new Color(15, 23, 42));
+
+        String entName = (enterprise != null) ? enterprise.getName() : "Enterprise";
+        JLabel lblSubtitle = new JLabel(entName + " — Add, search, update, and remove staff profiles by organization");
+        lblSubtitle.setFont(new Font("Helvetica Neue", Font.PLAIN, 12));
+        lblSubtitle.setForeground(new Color(71, 85, 105));
+
+        JPanel titleStack = new JPanel(new BorderLayout(0, 2));
+        titleStack.setOpaque(false);
+        titleStack.add(jLabel1, BorderLayout.NORTH);
+        titleStack.add(lblSubtitle, BorderLayout.SOUTH);
+
+        JPanel headerActions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        headerActions.setOpaque(false);
+        JButton btnRefresh = new JButton("Refresh");
+        btnRefresh.addActionListener(e -> refreshTable());
+        headerActions.add(btnRefresh);
+        headerActions.add(addBack);
+
+        headerPanel.add(titleStack, BorderLayout.WEST);
+        headerPanel.add(headerActions, BorderLayout.EAST);
+
+        // --- Center Panel (Org Filter + Search + Table) ---
+        JPanel centerPanel = new JPanel(new BorderLayout(8, 8));
+        centerPanel.setOpaque(false);
+
+        JPanel filterBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 2));
+        filterBar.setOpaque(false);
+        filterBar.add(new JLabel("Organization:"));
+        jComboBox1.setPreferredSize(new Dimension(250, 28));
+        filterBar.add(jComboBox1);
+
+        filterBar.add(new JLabel("Search:"));
+        txtSearch = new JTextField(18);
+        txtSearch.setToolTipText("Filter by employee ID, name, or email");
+        txtSearch.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                refreshTable();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                refreshTable();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                refreshTable();
+            }
+        });
+        filterBar.add(txtSearch);
+
+        jScrollPane1.setPreferredSize(new Dimension(700, 210));
+        centerPanel.add(filterBar, BorderLayout.NORTH);
+        centerPanel.add(jScrollPane1, BorderLayout.CENTER);
+
+        // --- Bottom Form Panel ---
+        JPanel formContainer = new JPanel(new BorderLayout(8, 6));
+        formContainer.setBorder(BorderFactory.createTitledBorder("Employee Profile Details (Select a row above to Edit/Delete, or fill fields to Add)"));
+
+        lblModeHint = new JLabel("Mode: Ready to Add New Employee");
+        lblModeHint.setFont(new Font("Helvetica Neue", Font.ITALIC, 11));
+        lblModeHint.setForeground(new Color(15, 118, 110));
+        lblModeHint.setBorder(new EmptyBorder(2, 6, 4, 6));
+
+        JPanel formGrid = new JPanel(new GridBagLayout());
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(4, 6, 4, 6);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+
+        jLabel3.setText("Full Name:");
+        jLabel2.setText("Email:");
+        jLabel4.setText("Age (16-100):");
+        lblName.setColumns(18);
+        lblEmail.setColumns(18);
+        lblAge.setColumns(8);
+
+        gbc.gridx = 0; gbc.gridy = 0; gbc.weightx = 0.0;
+        formGrid.add(jLabel3, gbc);
+        gbc.gridx = 1; gbc.gridy = 0; gbc.weightx = 0.5;
+        formGrid.add(lblName, gbc);
+
+        gbc.gridx = 2; gbc.gridy = 0; gbc.weightx = 0.0;
+        formGrid.add(jLabel4, gbc);
+        gbc.gridx = 3; gbc.gridy = 0; gbc.weightx = 0.25;
+        formGrid.add(lblAge, gbc);
+
+        gbc.gridx = 0; gbc.gridy = 1; gbc.weightx = 0.0;
+        formGrid.add(jLabel2, gbc);
+        gbc.gridx = 1; gbc.gridy = 1; gbc.gridwidth = 3; gbc.weightx = 1.0;
+        formGrid.add(lblEmail, gbc);
+
+        JPanel btnBar = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 4));
+        JButton btnClear = new JButton("Clear Form");
+        btnClear.addActionListener(e -> clearForm());
+        btnAdd.setText("Add Employee");
+        btnUpdate.setText("Update Selected");
+        addDelete.setText("Delete Selected");
+
+        btnBar.add(btnClear);
+        btnBar.add(btnAdd);
+        btnBar.add(btnUpdate);
+        btnBar.add(addDelete);
+
+        formContainer.add(lblModeHint, BorderLayout.NORTH);
+        formContainer.add(formGrid, BorderLayout.CENTER);
+        formContainer.add(btnBar, BorderLayout.SOUTH);
+
+        this.add(headerPanel, BorderLayout.NORTH);
+        this.add(centerPanel, BorderLayout.CENTER);
+        this.add(formContainer, BorderLayout.SOUTH);
+
+        this.revalidate();
+        this.repaint();
     }
 
     private void populateOrganizations() {
         orgChoices.clear();
-        orgChoices.addAll(enterprise.getOrganizationDirectory().getOrganizationList());
+        if (enterprise != null && enterprise.getOrganizationDirectory() != null) {
+            orgChoices.addAll(enterprise.getOrganizationDirectory().getOrganizationList());
+        }
         if (orgChoices.isEmpty()) {
             jComboBox1.setModel(new DefaultComboBoxModel<>(new String[]{"(no organizations yet)"}));
         } else {
@@ -80,13 +228,11 @@ public class ManageEmployeeJPanel extends javax.swing.JPanel {
             }
             jComboBox1.setModel(new DefaultComboBoxModel<>(names));
         }
-        // added after the model is set so filling the combo doesn't fire it
         jComboBox1.addActionListener(e -> {
             clearForm();
             refreshTable();
         });
     }
-
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -249,35 +395,34 @@ public class ManageEmployeeJPanel extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     private void lblEmailActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_lblEmailActionPerformed
-        // TODO add your handling code here:
+        // No-op on enter
     }//GEN-LAST:event_lblEmailActionPerformed
 
     private void btnAddActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddActionPerformed
-        // TODO add your handling code here:
-         addEmployee();
+        addEmployee();
     }//GEN-LAST:event_btnAddActionPerformed
 
     private void btnUpdateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUpdateActionPerformed
-        // TODO add your handling code here:
-         updateEmployee();
+        updateEmployee();
     }//GEN-LAST:event_btnUpdateActionPerformed
 
     private void addDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addDeleteActionPerformed
-        // TODO add your handling code here:
-         deleteEmployee();
+        deleteEmployee();
     }//GEN-LAST:event_addDeleteActionPerformed
 
     private void addBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addBackActionPerformed
-        // TODO add your handling code here:
-          backAction();
+        backAction();
     }//GEN-LAST:event_addBackActionPerformed
 
-  private Organization currentOrg() {
+    private Organization currentOrg() {
         int idx = jComboBox1.getSelectedIndex();
         return (idx < 0 || idx >= orgChoices.size()) ? null : orgChoices.get(idx);
     }
 
     private boolean hasAccount(Organization org, Employee emp) {
+        if (org == null || emp == null) {
+            return false;
+        }
         for (UserAccount ua : org.getUserAccountDirectory().getUserAccountList()) {
             if (ua.getEmployee() == emp) {
                 return true;
@@ -294,16 +439,36 @@ public class ManageEmployeeJPanel extends javax.swing.JPanel {
         if (org == null) {
             return;
         }
+
+        String keyword = (txtSearch != null) ? txtSearch.getText().trim().toLowerCase() : "";
+
         for (Employee e : org.getEmployeeDirectory().getEmployeeList()) {
+            String name = e.getName() == null ? "" : e.getName();
+            String email = e.getEmail() == null ? "" : e.getEmail();
+            if (!keyword.isEmpty()) {
+                String haystack = (e.getId() + " " + name + " " + email).toLowerCase();
+                if (!haystack.contains(keyword)) {
+                    continue;
+                }
+            }
             shown.add(e);
-            model.addRow(new Object[]{e.getId(), e.getName(), e.getEmail(), e.getAge(),
-                hasAccount(org, e) ? "Yes" : "No"});
+            model.addRow(new Object[]{
+                e.getId(),
+                name,
+                email,
+                e.getAge(),
+                hasAccount(org, e) ? "Yes" : "No"
+            });
         }
     }
 
     private Employee selectedEmployee() {
         int row = jTable1.getSelectedRow();
-        return row < 0 ? null : shown.get(jTable1.convertRowIndexToModel(row));
+        if (row < 0) {
+            return null;
+        }
+        int modelIdx = jTable1.convertRowIndexToModel(row);
+        return (modelIdx < 0 || modelIdx >= shown.size()) ? null : shown.get(modelIdx);
     }
 
     private void fillFormFromSelection() {
@@ -311,20 +476,24 @@ public class ManageEmployeeJPanel extends javax.swing.JPanel {
         if (e == null) {
             return;
         }
-        lblName.setText(e.getName());
-        lblEmail.setText(e.getEmail());
+        lblName.setText(e.getName() == null ? "" : e.getName());
+        lblEmail.setText(e.getEmail() == null ? "" : e.getEmail());
         lblAge.setText(String.valueOf(e.getAge()));
+        lblModeHint.setText("Editing Employee ID " + e.getId() + " (" + e.getName() + ")");
     }
 
     private void clearForm() {
+        jTable1.clearSelection();
         lblName.setText("");
         lblEmail.setText("");
         lblAge.setText("");
+        if (lblModeHint != null) {
+            lblModeHint.setText("Mode: Ready to Add New Employee");
+        }
     }
 
     /**
      * Validates the form. Returns {name, email, age} or null after showing the problem.
-     * "self" is the employee being edited (excluded from the duplicate-email check).
      */
     private String[] readForm(Organization org, Employee self) {
         String name = lblName.getText().trim();
@@ -335,7 +504,7 @@ public class ManageEmployeeJPanel extends javax.swing.JPanel {
             return null;
         }
         if (!AppValidator.isValidEmail(email)) {
-            showMessage("Enter a valid email address.", JOptionPane.WARNING_MESSAGE);
+            showMessage("Enter a valid email address (e.g., staff@goodlife.ca).", JOptionPane.WARNING_MESSAGE);
             return null;
         }
         int age;
@@ -345,12 +514,12 @@ public class ManageEmployeeJPanel extends javax.swing.JPanel {
             showMessage("Enter the age as a whole number.", JOptionPane.WARNING_MESSAGE);
             return null;
         }
-        if (age < 18 || age > 100) {
-            showMessage("Age must be between 18 and 100.", JOptionPane.WARNING_MESSAGE);
+        if (!AppValidator.isValidAge(age)) {
+            showMessage("Age must be between 16 and 100.", JOptionPane.WARNING_MESSAGE);
             return null;
         }
         for (Employee other : org.getEmployeeDirectory().getEmployeeList()) {
-            if (other != self && other.getEmail().equalsIgnoreCase(email)) {
+            if (other != self && other.getEmail() != null && other.getEmail().equalsIgnoreCase(email)) {
                 showMessage("Another employee in this organization already uses " + email + ".",
                         JOptionPane.WARNING_MESSAGE);
                 return null;
@@ -372,6 +541,7 @@ public class ManageEmployeeJPanel extends javax.swing.JPanel {
         org.getEmployeeDirectory().createEmployee(f[0], f[1], Integer.parseInt(f[2]));
         clearForm();
         refreshTable();
+        showMessage("Employee \"" + f[0] + "\" added to " + org.getName() + ".", JOptionPane.INFORMATION_MESSAGE);
     }
 
     void updateEmployee() {
@@ -389,11 +559,12 @@ public class ManageEmployeeJPanel extends javax.swing.JPanel {
         emp.setEmail(f[1]);
         emp.setAge(Integer.parseInt(f[2]));
         refreshTable();
-        int idx = shown.indexOf(emp);   // keep the edited row selected
+        int idx = shown.indexOf(emp);
         if (idx >= 0) {
             int view = jTable1.convertRowIndexToView(idx);
             jTable1.setRowSelectionInterval(view, view);
         }
+        showMessage("Employee \"" + emp.getName() + "\" updated.", JOptionPane.INFORMATION_MESSAGE);
     }
 
     void deleteEmployee() {
@@ -414,14 +585,19 @@ public class ManageEmployeeJPanel extends javax.swing.JPanel {
         org.getEmployeeDirectory().getEmployeeList().remove(emp);
         clearForm();
         refreshTable();
+        showMessage("Employee \"" + emp.getName() + "\" deleted.", JOptionPane.INFORMATION_MESSAGE);
     }
 
     void backAction() {
-        container.remove(this);
-        ((CardLayout) container.getLayout()).previous(container);
+        if (container != null && container.getLayout() instanceof CardLayout) {
+            container.remove(this);
+            ((CardLayout) container.getLayout()).previous(container);
+        }
     }
 
-    /** Overridable so the panel can be exercised without a display. */
+    /** Overridable so the panel can be exercised without a display.
+     * @param msg
+     * @param type */
     protected void showMessage(String msg, int type) {
         JOptionPane.showMessageDialog(this, msg, "Manage Employees", type);
     }

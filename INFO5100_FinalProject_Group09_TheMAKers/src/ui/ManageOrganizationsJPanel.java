@@ -7,33 +7,53 @@ package ui;
 import business.EcoSystem;
 import business.enterprise.Enterprise;
 import business.organization.Organization;
+import business.role.Role;
+import java.awt.BorderLayout;
 import java.awt.CardLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
 import java.util.ArrayList;
 import java.util.List;
+import javax.swing.BorderFactory;
 import javax.swing.DefaultComboBoxModel;
+import javax.swing.JButton;
+import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
+import javax.swing.border.EmptyBorder;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
 
-
 /**
+ * @desc Enterprise Administrator panel for managing Organizations (View, Search,
+ * Add, Rename, and Delete) scoped to the active Enterprise.
  *
  * @author mayu
  */
 public class ManageOrganizationsJPanel extends javax.swing.JPanel {
-    
-    private JPanel container;
-    private Enterprise enterprise;
-    private EcoSystem system;
+
+    private final JPanel container;
+    private final Enterprise enterprise;
+    private final EcoSystem system;
 
     private final List<Organization> shown = new ArrayList<>();
     private final List<Organization.Type> addable = new ArrayList<>();
 
+    private JTextField txtSearch;
+    private JLabel lblStatusHint;
+
     /**
      * Creates new form ManageOrganizations
      */
-    public ManageOrganizationsJPanel(JPanel container,Enterprise enterprise,EcoSystem system) {
+    public ManageOrganizationsJPanel(JPanel container, Enterprise enterprise, EcoSystem system) {
         this.container = container;
         this.enterprise = enterprise;
         this.system = system;
@@ -42,19 +62,136 @@ public class ManageOrganizationsJPanel extends javax.swing.JPanel {
         refreshAll();
     }
 
-        private void setupUI() {
-        DefaultTableModel design = (DefaultTableModel) jTable1.getModel();
-        String[] cols = new String[design.getColumnCount()];
-        for (int i = 0; i < cols.length; i++) {
-            cols[i] = design.getColumnName(i);
-        }
-        jTable1.setModel(new DefaultTableModel(cols, 0) {
+    /**
+     * @desc Upgrades the panel to a clean, full-width layout with search and
+     * full CRUD controls without altering NetBeans's guarded initComponents().
+     */
+    private void setupUI() {
+        jTable1.setModel(new DefaultTableModel(
+                new String[]{"ID", "Organization", "Supported Roles", "Employees", "Accounts", "Work Requests"}, 0
+        ) {
             @Override
             public boolean isCellEditable(int r, int c) {
                 return false;
             }
         });
+        jTable1.setRowHeight(24);
         jTable1.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        jTable1.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                Organization org = selectedOrganization();
+                if (org != null) {
+                    lblStatusHint.setText("Selected: " + org.getName() + " (ID " + org.getOrganizationID() + ")");
+                } else {
+                    lblStatusHint.setText("Select an organization to Rename or Delete, or pick a type below to Add.");
+                }
+            }
+        });
+
+        this.removeAll();
+        this.setLayout(new BorderLayout(10, 10));
+        this.setBorder(new EmptyBorder(14, 16, 14, 16));
+        this.setBackground(new Color(248, 250, 252));
+
+        // --- Header Bar ---
+        JPanel headerPanel = new JPanel(new BorderLayout(10, 4));
+        headerPanel.setOpaque(false);
+
+        lblManageOrganizations.setText("Manage Organizations");
+        lblManageOrganizations.setFont(new Font("Helvetica Neue", Font.BOLD, 18));
+        lblManageOrganizations.setForeground(new Color(15, 23, 42));
+
+        String entName = (enterprise != null) ? enterprise.getName() : "Enterprise";
+        JLabel lblSubtitle = new JLabel(entName + " — View, search, add, rename, and remove internal departments");
+        lblSubtitle.setFont(new Font("Helvetica Neue", Font.PLAIN, 12));
+        lblSubtitle.setForeground(new Color(71, 85, 105));
+
+        JPanel titleStack = new JPanel(new BorderLayout(0, 2));
+        titleStack.setOpaque(false);
+        titleStack.add(lblManageOrganizations, BorderLayout.NORTH);
+        titleStack.add(lblSubtitle, BorderLayout.SOUTH);
+
+        JPanel headerActions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        headerActions.setOpaque(false);
+        JButton btnRefresh = new JButton("Refresh");
+        btnRefresh.addActionListener(e -> refreshAll());
+        headerActions.add(btnRefresh);
+        headerActions.add(addBack);
+
+        headerPanel.add(titleStack, BorderLayout.WEST);
+        headerPanel.add(headerActions, BorderLayout.EAST);
+
+        // --- Center Panel (Search + Table) ---
+        JPanel centerPanel = new JPanel(new BorderLayout(8, 8));
+        centerPanel.setOpaque(false);
+
+        JPanel filterBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 2));
+        filterBar.setOpaque(false);
+        filterBar.add(new JLabel("Search:"));
+        txtSearch = new JTextField(22);
+        txtSearch.setToolTipText("Filter by organization name or supported role");
+        txtSearch.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                populateTable();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                populateTable();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                populateTable();
+            }
+        });
+        filterBar.add(txtSearch);
+
+        jScrollPane1.setPreferredSize(new Dimension(700, 220));
+        centerPanel.add(filterBar, BorderLayout.NORTH);
+        centerPanel.add(jScrollPane1, BorderLayout.CENTER);
+
+        // --- Bottom CRUD Controls ---
+        JPanel formContainer = new JPanel(new BorderLayout(8, 6));
+        formContainer.setBorder(BorderFactory.createTitledBorder("Organization Actions"));
+
+        lblStatusHint = new JLabel("Select an organization to Rename or Delete, or pick a type below to Add.");
+        lblStatusHint.setFont(new Font("Helvetica Neue", Font.ITALIC, 11));
+        lblStatusHint.setForeground(new Color(15, 118, 110));
+        lblStatusHint.setBorder(new EmptyBorder(2, 6, 4, 6));
+
+        JPanel formRow = new JPanel(new GridBagLayout());
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(4, 6, 4, 6);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+
+        lblOrganizationtype.setText("Organization Type to Add:");
+        gbc.gridx = 0; gbc.gridy = 0; gbc.weightx = 0.0;
+        formRow.add(lblOrganizationtype, gbc);
+        gbc.gridx = 1; gbc.gridy = 0; gbc.weightx = 1.0;
+        formRow.add(jComboBox1, gbc);
+
+        JPanel btnBar = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 4));
+        btnAdd.setText("Add Organization");
+        JButton btnRename = new JButton("Rename Selected");
+        btnRename.addActionListener(e -> renameOrganization());
+        addDelete.setText("Delete Selected");
+
+        btnBar.add(btnAdd);
+        btnBar.add(btnRename);
+        btnBar.add(addDelete);
+
+        formContainer.add(lblStatusHint, BorderLayout.NORTH);
+        formContainer.add(formRow, BorderLayout.CENTER);
+        formContainer.add(btnBar, BorderLayout.SOUTH);
+
+        this.add(headerPanel, BorderLayout.NORTH);
+        this.add(centerPanel, BorderLayout.CENTER);
+        this.add(formContainer, BorderLayout.SOUTH);
+
+        this.revalidate();
+        this.repaint();
     }
 
     /** Which organization types each kind of enterprise is allowed to contain. */
@@ -81,7 +218,6 @@ public class ManageOrganizationsJPanel extends javax.swing.JPanel {
         }
         return t;
     }
-    
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -193,65 +329,112 @@ public class ManageOrganizationsJPanel extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     private void jComboBox1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jComboBox1ActionPerformed
-        // TODO add your handling code here:
+        // Selection handled when Add Organization is clicked
     }//GEN-LAST:event_jComboBox1ActionPerformed
 
     private void addDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addDeleteActionPerformed
-        // TODO add your handling code here:
         deleteOrganization();
     }//GEN-LAST:event_addDeleteActionPerformed
 
     private void btnAddActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddActionPerformed
-        // TODO add your handling code here:
-          addOrganization();
+        addOrganization();
     }//GEN-LAST:event_btnAddActionPerformed
 
     private void addBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addBackActionPerformed
-        // TODO add your handling code here:
         backAction();
     }//GEN-LAST:event_addBackActionPerformed
 
- private void refreshAll() {
+    private void refreshAll() {
+        populateTable();
+        populateAddableCombo();
+    }
+
+    private void populateTable() {
         DefaultTableModel model = (DefaultTableModel) jTable1.getModel();
         model.setRowCount(0);
         shown.clear();
+
+        if (enterprise == null || enterprise.getOrganizationDirectory() == null) {
+            return;
+        }
+
+        String keyword = (txtSearch != null) ? txtSearch.getText().trim().toLowerCase() : "";
+
         for (Organization o : enterprise.getOrganizationDirectory().getOrganizationList()) {
+            String rolesSummary = formatRoles(o);
+            if (!keyword.isEmpty()) {
+                String haystack = (o.getOrganizationID() + " " + o.getName() + " " + rolesSummary).toLowerCase();
+                if (!haystack.contains(keyword)) {
+                    continue;
+                }
+            }
             shown.add(o);
             model.addRow(new Object[]{
                 o.getOrganizationID(),
                 o.getName(),
+                rolesSummary,
                 o.getEmployeeDirectory().getEmployeeList().size(),
                 o.getUserAccountDirectory().getUserAccountList().size(),
                 o.getWorkQueue().getWorkRequestList().size()
             });
         }
+    }
 
+    private void populateAddableCombo() {
         addable.clear();
+        if (enterprise == null || enterprise.getOrganizationDirectory() == null) {
+            jComboBox1.setModel(new DefaultComboBoxModel<>(new String[]{"(no enterprise)"}));
+            return;
+        }
+
+        List<Organization> allOrgs = enterprise.getOrganizationDirectory().getOrganizationList();
         for (Organization.Type t : allowedTypes(enterprise)) {
             boolean exists = false;
-            for (Organization o : shown) {
-                if (o.getName().equals(t.getValue())) {
+            for (Organization o : allOrgs) {
+                if (o.getName() != null && o.getName().equalsIgnoreCase(t.getValue())) {
                     exists = true;
+                    break;
                 }
             }
             if (!exists) {
                 addable.add(t);
             }
         }
+
         if (addable.isEmpty()) {
-            jComboBox1.setModel(new DefaultComboBoxModel<>(new String[]{"(all types already created)"}));
+            jComboBox1.setModel(new DefaultComboBoxModel<>(new String[]{"(all organization types already created)"}));
+            btnAdd.setEnabled(false);
         } else {
             String[] names = new String[addable.size()];
             for (int i = 0; i < names.length; i++) {
                 names[i] = addable.get(i).getValue();
             }
             jComboBox1.setModel(new DefaultComboBoxModel<>(names));
+            btnAdd.setEnabled(true);
         }
+    }
+
+    private String formatRoles(Organization o) {
+        if (o == null || o.getSupportedRole() == null || o.getSupportedRole().isEmpty()) {
+            return "None";
+        }
+        StringBuilder sb = new StringBuilder();
+        for (Role r : o.getSupportedRole()) {
+            if (sb.length() > 0) {
+                sb.append(", ");
+            }
+            sb.append(r.toString().replace("Role", ""));
+        }
+        return sb.toString();
     }
 
     private Organization selectedOrganization() {
         int row = jTable1.getSelectedRow();
-        return row < 0 ? null : shown.get(jTable1.convertRowIndexToModel(row));
+        if (row < 0) {
+            return null;
+        }
+        int modelIdx = jTable1.convertRowIndexToModel(row);
+        return (modelIdx < 0 || modelIdx >= shown.size()) ? null : shown.get(modelIdx);
     }
 
     void addOrganization() {
@@ -271,6 +454,37 @@ public class ManageOrganizationsJPanel extends javax.swing.JPanel {
                 : created.getName() + " created.", JOptionPane.INFORMATION_MESSAGE);
     }
 
+    void renameOrganization() {
+        Organization org = selectedOrganization();
+        if (org == null) {
+            showMessage("Select an organization first.", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        String newName = (String) JOptionPane.showInputDialog(
+                this,
+                "Enter new organization name:",
+                "Rename Organization",
+                JOptionPane.PLAIN_MESSAGE,
+                null,
+                null,
+                org.getName()
+        );
+        if (newName == null || newName.trim().isEmpty()) {
+            return;
+        }
+        String trimmed = newName.trim();
+        for (Organization other : enterprise.getOrganizationDirectory().getOrganizationList()) {
+            if (other != org && other.getName().equalsIgnoreCase(trimmed)) {
+                showMessage("Another organization already uses the name \"" + trimmed + "\".",
+                        JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+        }
+        org.setName(trimmed);
+        refreshAll();
+        showMessage("Organization renamed to \"" + trimmed + "\".", JOptionPane.INFORMATION_MESSAGE);
+    }
+
     void deleteOrganization() {
         Organization org = selectedOrganization();
         if (org == null) {
@@ -282,7 +496,7 @@ public class ManageOrganizationsJPanel extends javax.swing.JPanel {
         int reqs = org.getWorkQueue().getWorkRequestList().size();
         if (emps > 0 || accts > 0 || reqs > 0) {
             showMessage("Can't delete " + org.getName() + ": it still has " + emps + " employee(s), "
-                    + accts + " account(s) and " + reqs + " work request(s).", JOptionPane.WARNING_MESSAGE);
+                    + accts + " account(s), and " + reqs + " work request(s).", JOptionPane.WARNING_MESSAGE);
             return;
         }
         if (!confirm("Delete " + org.getName() + "?")) {
@@ -290,11 +504,14 @@ public class ManageOrganizationsJPanel extends javax.swing.JPanel {
         }
         enterprise.getOrganizationDirectory().getOrganizationList().remove(org);
         refreshAll();
+        showMessage(org.getName() + " deleted.", JOptionPane.INFORMATION_MESSAGE);
     }
 
     void backAction() {
-        container.remove(this);
-        ((CardLayout) container.getLayout()).previous(container);
+        if (container != null && container.getLayout() instanceof CardLayout) {
+            container.remove(this);
+            ((CardLayout) container.getLayout()).previous(container);
+        }
     }
 
     /** Overridable so the panel can be exercised without a display. */
@@ -307,7 +524,6 @@ public class ManageOrganizationsJPanel extends javax.swing.JPanel {
                 == JOptionPane.YES_OPTION;
     }
 
-    
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton addBack;
     private javax.swing.JButton addDelete;
