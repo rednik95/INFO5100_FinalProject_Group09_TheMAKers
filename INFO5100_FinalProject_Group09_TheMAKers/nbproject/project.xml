@@ -13,6 +13,7 @@
         </data>
         <spellchecker-wordlist xmlns="http://www.netbeans.org/ns/spellchecker-wordlist/1">
             <word>lifecycle</word>
+            <word>unconfigured</word>
         </spellchecker-wordlist>
     </configuration>
 </project>
