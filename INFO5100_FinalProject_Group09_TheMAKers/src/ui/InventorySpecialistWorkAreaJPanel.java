@@ -13,12 +13,15 @@ import javax.swing.JPanel;
 import business.domain.EquipmentModel;
 import business.domain.EquipmentUnit;
 import business.workqueue.DeliveryAppointmentWorkRequest;
-import business.util.AppValidator;
 
 import java.awt.CardLayout;
 import java.util.ArrayList;
+
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
+import business.util.AppValidator;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 
 /**
  * @desc Role 5: Inventory Specialist WorkArea (FlexGear Enterprise - Org 3).
@@ -301,22 +304,37 @@ public class InventorySpecialistWorkAreaJPanel extends javax.swing.JPanel {
                 "Enter postal code:"
         );
 
+        if (postalCode == null) {
+            return;
+        }
+
         if (!AppValidator.isValidPostalCode(postalCode)) {
-            JOptionPane.showMessageDialog(this, "Please enter a valid postal/ZIP code (e.g., K7L 3N6 or 02115).", "Validation Error", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this,
+                    "Please enter a valid postal code (3-10 letters, digits, spaces or dashes).",
+                    "Invalid Postal Code", JOptionPane.ERROR_MESSAGE);
             return;
         }
-
-        if (postalCode == null || postalCode.trim().isEmpty()) {
-            return;
-        }
-
         String scheduledDate = JOptionPane.showInputDialog(
                 this,
                 "Enter delivery date, for example 2026-12-20:"
         );
 
-        if (scheduledDate == null
-                || scheduledDate.trim().isEmpty()) {
+        if (scheduledDate == null) {
+            return;
+        }
+
+        try {
+            LocalDate parsedDate = LocalDate.parse(scheduledDate.trim());
+            if (parsedDate.isBefore(LocalDate.now())) {
+                JOptionPane.showMessageDialog(this,
+                        "The delivery date cannot be in the past.",
+                        "Invalid Date", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+        } catch (DateTimeParseException ex) {
+            JOptionPane.showMessageDialog(this,
+                    "Please enter the date in the format YYYY-MM-DD (e.g. 2026-12-20).",
+                    "Invalid Date", JOptionPane.ERROR_MESSAGE);
             return;
         }
 
@@ -335,8 +353,18 @@ public class InventorySpecialistWorkAreaJPanel extends javax.swing.JPanel {
                 appointmentOptions[0]
         );
 
-        if (appointmentType == null) {
-            return;
+        if (appointmentType.equals("Delivery")) {
+            String condition = selectedUnit.getCurrentCondition();
+            if (!selectedUnit.isAvailable()
+                    || "Damaged".equalsIgnoreCase(condition)
+                    || "Inactive".equalsIgnoreCase(condition)) {
+                JOptionPane.showMessageDialog(this,
+                        "Unit " + selectedUnit.getSerialNumber()
+                        + " cannot be delivered: it is not available or not safety-cleared ("
+                        + condition + ").",
+                        "Unit Not Available", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
         }
 
         Organization deliveryOrganization
@@ -367,9 +395,17 @@ public class InventorySpecialistWorkAreaJPanel extends javax.swing.JPanel {
                 + selectedUnit.getSerialNumber()
         );
 
+        organization.getWorkQueue()
+                .getWorkRequestList()
+                .add(request);
+
         deliveryOrganization.getWorkQueue()
                 .getWorkRequestList()
                 .add(request);
+        if (appointmentType.equals("Delivery")) {
+            // Reserve the unit so it cannot be dispatched twice
+            selectedUnit.updateCondition(selectedUnit.getCurrentCondition(), false);
+        }
 
         account.getWorkQueue()
                 .getWorkRequestList()
@@ -531,15 +567,13 @@ public class InventorySpecialistWorkAreaJPanel extends javax.swing.JPanel {
                     ? "Available"
                     : "Unavailable";
 
-            String modelName = (unit.getModel() != null) ? unit.getModel().getModelName() : "N/A";
-            String catName = (unit.getModel() != null) ? unit.getModel().getCategoryName() : "N/A";
             unitTable.addRow(new Object[]{
                 unit.getSerialNumber(),
-                modelName,
-                catName,
+                unit.getModel().getModelName(),
+                unit.getSerialNumber(),
                 status,
                 availability,
-                unit.getLastInspectionDate() == null ? "Not Scheduled" : unit.getLastInspectionDate()
+                "Not Scheduled"
             });
         }
 

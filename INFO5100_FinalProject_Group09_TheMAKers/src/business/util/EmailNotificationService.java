@@ -114,13 +114,5 @@ public class EmailNotificationService {
                 .replace("\n", "\\n")
                 .replace("\t", "\\t");
     }
-    
-    public static void main(String[] args) {
-        boolean ok = sendNotification(
-                "clubmgr1@goodlife.ca",
-                "Mailtrap API Test - GoodLife FlexGear",
-                "If you see this in Gmail and Mailtrap Email Logs, Option 1 works."
-        );
-        System.out.println("API Test Result: " + ok);
-    }
+
 }
