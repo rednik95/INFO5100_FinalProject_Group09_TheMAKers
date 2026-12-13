@@ -347,7 +347,7 @@ public class InventorySpecialistWorkAreaJPanel extends javax.swing.JPanel {
             }
         } catch (DateTimeParseException ex) {
             JOptionPane.showMessageDialog(this,
-                    "\"Please enter the date in the format YYYY-MM-DD.\"",
+                    "Please enter the date in the format YYYY-MM-DD.",
                     "Invalid Date", JOptionPane.ERROR_MESSAGE);
             return;
         }
