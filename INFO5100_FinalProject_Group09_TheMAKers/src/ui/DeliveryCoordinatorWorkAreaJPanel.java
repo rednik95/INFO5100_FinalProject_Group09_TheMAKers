@@ -358,6 +358,14 @@ public class DeliveryCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
             JOptionPane.showMessageDialog(this, "Please select a delivery or pickup appointment first.", "No Selection", JOptionPane.WARNING_MESSAGE);
             return;
         }
+        // An appointment can only be processed once
+        if (!"Scheduled".equals(req.getStatus())) {
+            JOptionPane.showMessageDialog(this,
+                    "Appointment " + safeString(req.getRequestId())
+                    + " is already closed (" + safeString(req.getStatus()) + ").",
+                    "Appointment Closed", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
 
         String[] options = {"Complete WR4 Delivery/Pickup", "File WR5 Damage Claim", "Cancel"};
         int choice = JOptionPane.showOptionDialog(
@@ -371,18 +379,27 @@ public class DeliveryCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
                 options[0]
         );
 
+        // Option 0: "Complete WR4 Delivery/Pickup"
         if (choice == 0) {
-            req.setStatus("Delivered");
+            boolean isPickup = "Return Pickup".equals(req.getAppointmentType());
+            String newStatus = isPickup ? "Completed" : "Delivered";
+
+            req.setStatus(newStatus);
             req.setReceiver(account);
             req.setResolveDate(new Date());
             if (req.getAssignedUnit() != null) {
-                req.getAssignedUnit().updateCondition(req.getAssignedUnit().getCurrentCondition(), true);
+                // Delivered: the unit is now at the customer.
+                // Picked up: it must pass a WR3 inspection before it can be rented again.
+                req.getAssignedUnit().updateCondition(req.getAssignedUnit().getCurrentCondition(), false);
             }
 
-            notifyDeliverySender(req, "Equipment delivery/pickup completed.");
+            notifyDeliverySender(req, isPickup
+                    ? "Equipment picked up and returned to FlexGear (awaiting safety inspection)."
+                    : "Equipment delivered to the customer.");
             refreshAll();
-            JOptionPane.showMessageDialog(this, "WR4 appointment marked as Delivered.");
-        } else if (choice == 1) {
+            JOptionPane.showMessageDialog(this, "WR4 appointment marked as " + newStatus + ".");
+        } // Option 1: "File WR5 Damage Claim"
+        else if (choice == 1) {
             String description = JOptionPane.showInputDialog(this, "Describe the equipment damage for the WR5 claim:");
             if (description == null || description.trim().isEmpty()) {
                 return;
