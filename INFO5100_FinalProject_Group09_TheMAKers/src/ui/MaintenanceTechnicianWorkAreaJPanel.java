@@ -59,6 +59,13 @@ public class MaintenanceTechnicianWorkAreaJPanel extends javax.swing.JPanel {
 
         EquipmentInspectionWorkRequest request
                 = inspectionRequests.get(selectedRow);
+        if (!"Pending Inspection".equals(request.getStatus())) {
+            JOptionPane.showMessageDialog(this,
+                    "Inspection " + request.getRequestId()
+                    + " is already closed (" + request.getStatus() + ").",
+                    "Inspection Closed", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
 
         String condition = JOptionPane.showInputDialog(
                 this,
