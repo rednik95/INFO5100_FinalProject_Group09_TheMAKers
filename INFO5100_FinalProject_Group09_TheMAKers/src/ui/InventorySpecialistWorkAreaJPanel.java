@@ -563,6 +563,40 @@ public class InventorySpecialistWorkAreaJPanel extends javax.swing.JPanel {
         refreshAll();
     }//GEN-LAST:event_btnRequestInspectionActionPerformed
 
+    private String getDeliveryStatus(EquipmentUnit unit) {
+        Organization inspectionOrganization = findInspectionOrganization();
+        if (inspectionOrganization != null) {
+            for (WorkRequest workRequest
+                    : inspectionOrganization.getWorkQueue().getWorkRequestList()) {
+                if (workRequest instanceof EquipmentInspectionWorkRequest
+                        && ((EquipmentInspectionWorkRequest) workRequest)
+                                .getEquipmentUnit() == unit
+                        && "Pending Inspection".equals(workRequest.getStatus())) {
+                    return "Under Inspection";
+                }
+            }
+        }
+
+        Organization deliveryOrganization = findDeliveryOrganization();
+        String deliveryStatus = "Not Scheduled";
+        if (deliveryOrganization != null) {
+            for (WorkRequest workRequest
+                    : deliveryOrganization.getWorkQueue().getWorkRequestList()) {
+                if (workRequest instanceof DeliveryAppointmentWorkRequest
+                        && ((DeliveryAppointmentWorkRequest) workRequest)
+                                .getAssignedUnit() == unit) {
+                    DeliveryAppointmentWorkRequest appointment
+                            = (DeliveryAppointmentWorkRequest) workRequest;
+                    // Keep the most recent appointment for this unit
+                    deliveryStatus = appointment.getAppointmentType() + " "
+                            + appointment.getStatus()
+                            + " (" + appointment.getScheduledDate() + ")";
+                }
+            }
+        }
+        return deliveryStatus;
+    }
+
     private Organization findInspectionOrganization() {
         for (Organization org
                 : enterprise.getOrganizationDirectory().getOrganizationList()) {
@@ -670,7 +704,7 @@ public class InventorySpecialistWorkAreaJPanel extends javax.swing.JPanel {
                 unit.getSerialNumber(),
                 status,
                 availability,
-                "Not Scheduled"
+                getDeliveryStatus(unit)
             });
         }
 
