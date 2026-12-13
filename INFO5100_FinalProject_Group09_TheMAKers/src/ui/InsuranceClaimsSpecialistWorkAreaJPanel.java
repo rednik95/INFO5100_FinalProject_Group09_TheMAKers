@@ -11,6 +11,7 @@ import business.enterprise.Enterprise;
 import business.enterprise.LogisticsAndInsuranceEnterprise;
 import business.organization.Organization;
 import business.useraccount.UserAccount;
+import business.util.EmailNotificationService;
 import business.workqueue.EquipmentDamageClaimWorkRequest;
 import business.workqueue.WellnessSubsidyClaimWorkRequest;
 import business.workqueue.WorkRequest;
@@ -35,9 +36,18 @@ public class InsuranceClaimsSpecialistWorkAreaJPanel extends javax.swing.JPanel 
     private UserAccount account;
     private Organization organization;
     private LogisticsAndInsuranceEnterprise enterprise;
-    
+
     private ArrayList<WorkRequest> displayedClaims = new ArrayList<>();
 
+    /**
+     * @desc Initializes the Insurance Claims Specialist work area and attaches
+     * table selection listeners.
+     * @param container Parent CardLayout panel
+     * @param acc Logged-in claims specialist account
+     * @param org Wellness & Damage Claims organization
+     * @param ent Parent LogisticsAndInsuranceEnterprise
+     * @param sys Root EcoSystem singleton
+     */
     public InsuranceClaimsSpecialistWorkAreaJPanel(JPanel container, UserAccount acc, Organization org, Enterprise ent, EcoSystem sys) {
         this.container = container;
         this.account = acc;
@@ -45,102 +55,165 @@ public class InsuranceClaimsSpecialistWorkAreaJPanel extends javax.swing.JPanel 
         this.enterprise = (LogisticsAndInsuranceEnterprise) ent;
         initComponents();
         refreshAll();
-        
-        jTable1.getSelectionModel()
-        .addListSelectionListener(event -> {
 
-    if (!event.getValueIsAdjusting()) {
-        displaySelectedClaim();
+        jTable1.getSelectionModel()
+                .addListSelectionListener(event -> {
+
+                    if (!event.getValueIsAdjusting()) {
+                        displaySelectedClaim();
+                    }
+                });
     }
-});
-    }
-    
+
+    /**
+     * @desc Renders full details of the currently selected WR5 or WR6 claim in jTextField1.
+     */
     private void displaySelectedClaim() {
 
-    int selectedRow =
-            jTable1.getSelectedRow();
+        int selectedRow
+                = jTable1.getSelectedRow();
 
-    if (selectedRow < 0
-            || selectedRow >= displayedClaims.size()) {
+        if (selectedRow < 0
+                || selectedRow >= displayedClaims.size()) {
 
-        jTextField1.setText("");
-        return;
+            jTextField1.setText("");
+            return;
+        }
+
+        WorkRequest request
+                = displayedClaims.get(selectedRow);
+
+        if (request instanceof EquipmentDamageClaimWorkRequest) {
+
+            EquipmentDamageClaimWorkRequest claim
+                    = (EquipmentDamageClaimWorkRequest) request;
+
+            EquipmentUnit unit
+                    = claim.getDamagedUnit();
+
+            String equipment
+                    = unit == null
+                            ? "Unknown equipment"
+                            : unit.getSerialNumber();
+
+            jTextField1.setText(
+                    "Request: " + claim.getRequestId()
+                    + " | Type: Equipment Damage"
+                    + " | Equipment: " + equipment
+                    + " | Description: "
+                    + claim.getDamageDescription()
+                    + " | Estimated repair: "
+                    + String.format(
+                            "$%.2f",
+                            claim.getRepairCostEstimate()
+                    )
+                    + " | Status: " + claim.getStatus()
+            );
+        }
+
+        if (request instanceof WellnessSubsidyClaimWorkRequest) {
+
+            WellnessSubsidyClaimWorkRequest claim
+                    = (WellnessSubsidyClaimWorkRequest) request;
+
+            CustomerProfile member
+                    = claim.getMember();
+
+            String memberName
+                    = member == null
+                            ? "Unknown member"
+                            : member.getFullName();
+
+            jTextField1.setText(
+                    "Request: " + claim.getRequestId()
+                    + " | Type: Wellness Subsidy"
+                    + " | Member: " + memberName
+                    + " | Policy: "
+                    + claim.getInsurancePolicyNumber()
+                    + " | Requested amount: "
+                    + String.format(
+                            "$%.2f",
+                            claim.getRequestedSubsidyAmount()
+                    )
+                    + " | Status: " + claim.getStatus()
+            );
+        }
     }
 
-    WorkRequest request =
-            displayedClaims.get(selectedRow);
-
-    if (request instanceof EquipmentDamageClaimWorkRequest) {
-
-        EquipmentDamageClaimWorkRequest claim =
-                (EquipmentDamageClaimWorkRequest) request;
-
-        EquipmentUnit unit =
-                claim.getDamagedUnit();
-
-        String equipment =
-                unit == null
-                ? "Unknown equipment"
-                : unit.getSerialNumber();
-
-        jTextField1.setText(
-            "Request: " + claim.getRequestId()
-            + " | Type: Equipment Damage"
-            + " | Equipment: " + equipment
-            + " | Description: "
-            + claim.getDamageDescription()
-            + " | Estimated repair: "
-            + String.format(
-                "$%.2f",
-                claim.getRepairCostEstimate()
-            )
-            + " | Status: " + claim.getStatus()
-        );
-    }
-
-    if (request instanceof WellnessSubsidyClaimWorkRequest) {
-
-        WellnessSubsidyClaimWorkRequest claim =
-                (WellnessSubsidyClaimWorkRequest) request;
-
-        CustomerProfile member =
-                claim.getMember();
-
-        String memberName =
-                member == null
-                ? "Unknown member"
-                : member.getFullName();
-
-        jTextField1.setText(
-            "Request: " + claim.getRequestId()
-            + " | Type: Wellness Subsidy"
-            + " | Member: " + memberName
-            + " | Policy: "
-            + claim.getInsurancePolicyNumber()
-            + " | Requested amount: "
-            + String.format(
-                "$%.2f",
-                claim.getRequestedSubsidyAmount()
-            )
-            + " | Status: " + claim.getStatus()
-        );
-    }
-    }
-    
+    /**
+     * @desc Safely returns the selected WorkRequest from displayedClaims, or null if out of bounds.
+     * @return Selected WorkRequest or null
+     */
     private WorkRequest getSelectedClaim() {
 
-    int selectedRow =
-            jTable1.getSelectedRow();
+        int selectedRow
+                = jTable1.getSelectedRow();
 
-    if (selectedRow < 0
-            || selectedRow >= displayedClaims.size()) {
+        if (selectedRow < 0
+                || selectedRow >= displayedClaims.size()) {
 
-        return null;
+            return null;
+        }
+
+        return displayedClaims.get(selectedRow);
+
+    }
+    
+    /**
+     * @desc Sends an asynchronous JavaMail update for a WR5 Equipment Damage
+     * Claim.
+     * @param claim The settled or rejected damage claim
+     * @param statusLabel Final decision text ("Settled" or "Rejected")
+     */
+    private void notifyDamageClaim(EquipmentDamageClaimWorkRequest claim, String statusLabel) {
+        if (claim.getSender() == null || claim.getSender().getEmployee() == null) {
+            System.out.println("[Email Skipped] No sender employee attached to damage claim " + claim.getRequestId());
+            return;
+        }
+        String recipient = claim.getSender().getEmployee().getEmail();
+        String senderName = claim.getSender().getEmployee().getName();
+        String serial = (claim.getDamagedUnit() != null)
+                ? claim.getDamagedUnit().getSerialNumber() : "N/A";
+
+        String subject = "Equipment Damage Claim " + statusLabel + " (" + claim.getRequestId() + ")";
+        String body = "Hello " + senderName + ",\n\n"
+                + "Your equipment damage claim has been reviewed.\n"
+                + "Claim ID: " + claim.getRequestId() + "\n"
+                + "Equipment Serial #: " + serial + "\n"
+                + "Decision: " + statusLabel + "\n"
+                + "Approved Indemnity Payout: $" + String.format("%.2f", claim.getApprovedPayoutAmount()) + "\n\n"
+                + "Regards,\nWellness & Damage Claims Team";
+
+        EmailNotificationService.sendNotificationAsync(recipient, subject, body);
     }
 
-    return displayedClaims.get(selectedRow);
+    /**
+     * @desc Sends an asynchronous JavaMail update to the member for a WR6
+     * Wellness Subsidy Claim.
+     * @param claim The approved or rejected subsidy claim
+     * @param statusLabel Final decision text ("Rebate Applied" or "Rejected")
+     * @param approvedRate Approved subsidy rate (e.g., 0.25f for 25%, or 0.0f
+     * if rejected)
+     */
+    private void notifyWellnessSubsidy(WellnessSubsidyClaimWorkRequest claim, String statusLabel, float approvedRate) {
+        if (claim.getMember() == null) {
+            System.out.println("[Email Skipped] No customer profile attached to subsidy claim " + claim.getRequestId());
+            return;
+        }
+        String recipient = claim.getMember().getEmail();
+        String memberName = claim.getMember().getFullName();
 
-}
+        String subject = "Corporate Wellness Subsidy " + statusLabel + " (" + claim.getRequestId() + ")";
+        String body = "Hello " + memberName + ",\n\n"
+                + "Your corporate wellness subsidy request has been processed.\n"
+                + "Request ID: " + claim.getRequestId() + "\n"
+                + "Policy Number: " + claim.getInsurancePolicyNumber() + "\n"
+                + "Status: " + statusLabel + "\n"
+                + "Approved Rebate Rate: " + String.format("%.1f%%", approvedRate * 100.0f) + "\n\n"
+                + "Regards,\nGoodLife-FlexGear Wellness Protection";
+
+        EmailNotificationService.sendNotificationAsync(recipient, subject, body);
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -293,205 +366,210 @@ public class InsuranceClaimsSpecialistWorkAreaJPanel extends javax.swing.JPanel 
 
     private void btnBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackActionPerformed
         // TODO add your handling code here:
-     if (container != null
-            && container.getLayout()
-                    instanceof CardLayout) {
+        if (container != null
+                && container.getLayout() instanceof CardLayout) {
 
-        CardLayout layout =
-                (CardLayout) container.getLayout();
+            CardLayout layout
+                    = (CardLayout) container.getLayout();
 
-        layout.previous(container);
-     }
+            layout.previous(container);
+        }
     }//GEN-LAST:event_btnBackActionPerformed
 
     private void btnApproveActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnApproveActionPerformed
         // TODO add your handling code here:
-WorkRequest request =
-            getSelectedClaim();
+        WorkRequest request
+                = getSelectedClaim();
 
-    if (request == null) {
+        if (request == null) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Please select a claim first.",
+                    "No Claim Selected",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        if (request instanceof EquipmentDamageClaimWorkRequest) {
+
+            EquipmentDamageClaimWorkRequest claim
+                    = (EquipmentDamageClaimWorkRequest) request;
+
+            claim.setClaimApproved(true);
+            claim.setApprovedPayoutAmount(
+                    claim.getRepairCostEstimate()
+            );
+            claim.setStatus("Settled");
+            claim.setResolveDate(new Date());
+
+            enterprise.addApprovedClaimPayout(
+                    claim.getApprovedPayoutAmount()
+            );
+            notifyDamageClaim(claim, "Settled");
+        }
+
+        if (request instanceof WellnessSubsidyClaimWorkRequest) {
+
+            WellnessSubsidyClaimWorkRequest claim
+                    = (WellnessSubsidyClaimWorkRequest) request;
+
+            claim.setPolicyVerified(true);
+            claim.setApprovedSubsidyRate(0.25f);
+            claim.setStatus("Rebate Applied");
+            claim.setResolveDate(new Date());
+            notifyWellnessSubsidy(claim, "Rebate Applied", 0.25f);
+
+        }
+
         JOptionPane.showMessageDialog(
                 this,
-                "Please select a claim first.",
-                "No Claim Selected",
-                JOptionPane.WARNING_MESSAGE
+                "Claim approved successfully.",
+                "Success",
+                JOptionPane.INFORMATION_MESSAGE
         );
-        return;
-    }
 
-    if (request instanceof EquipmentDamageClaimWorkRequest) {
-
-        EquipmentDamageClaimWorkRequest claim =
-                (EquipmentDamageClaimWorkRequest) request;
-
-        claim.setClaimApproved(true);
-        claim.setApprovedPayoutAmount(
-                claim.getRepairCostEstimate()
-        );
-        claim.setStatus("Settled");
-        claim.setResolveDate(new Date());
-
-        enterprise.addApprovedClaimPayout(
-                claim.getApprovedPayoutAmount()
-        );
-    }
-
-    if (request instanceof WellnessSubsidyClaimWorkRequest) {
-
-        WellnessSubsidyClaimWorkRequest claim =
-                (WellnessSubsidyClaimWorkRequest) request;
-
-        claim.setPolicyVerified(true);
-        claim.setApprovedSubsidyRate(0.25f);
-        claim.setStatus("Rebate Applied");
-        claim.setResolveDate(new Date());
-    }
-
-    JOptionPane.showMessageDialog(
-            this,
-            "Claim approved successfully.",
-            "Success",
-            JOptionPane.INFORMATION_MESSAGE
-    );
-
-    refreshAll();
-    jTextField1.setText("");
+        refreshAll();
+        jTextField1.setText("");
 
     }//GEN-LAST:event_btnApproveActionPerformed
 
     private void btnRejectActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRejectActionPerformed
         // TODO add your handling code here:
-     WorkRequest request =
-            getSelectedClaim();
+        WorkRequest request
+                = getSelectedClaim();
 
-    if (request == null) {
+        if (request == null) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Please select a claim first.",
+                    "No Claim Selected",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        if (request instanceof EquipmentDamageClaimWorkRequest) {
+
+            EquipmentDamageClaimWorkRequest claim
+                    = (EquipmentDamageClaimWorkRequest) request;
+
+            claim.setClaimApproved(false);
+            claim.setApprovedPayoutAmount(0.0);
+            claim.setStatus("Rejected");
+            claim.setResolveDate(new Date());
+            
+            notifyDamageClaim(claim, "Rejected");
+        }
+
+        if (request instanceof WellnessSubsidyClaimWorkRequest) {
+
+            WellnessSubsidyClaimWorkRequest claim
+                    = (WellnessSubsidyClaimWorkRequest) request;
+
+            claim.setPolicyVerified(false);
+            claim.setApprovedSubsidyRate(0.0f);
+            claim.setStatus("Rejected");
+            claim.setResolveDate(new Date());
+            
+            notifyWellnessSubsidy(claim, "Rebate Rejected", 0.0f);
+        }
+
         JOptionPane.showMessageDialog(
                 this,
-                "Please select a claim first.",
-                "No Claim Selected",
-                JOptionPane.WARNING_MESSAGE
+                "Claim rejected.",
+                "Claim Rejected",
+                JOptionPane.INFORMATION_MESSAGE
         );
-        return;
-    }
 
-    if (request instanceof EquipmentDamageClaimWorkRequest) {
-
-        EquipmentDamageClaimWorkRequest claim =
-                (EquipmentDamageClaimWorkRequest) request;
-
-        claim.setClaimApproved(false);
-        claim.setApprovedPayoutAmount(0.0);
-        claim.setStatus("Rejected");
-        claim.setResolveDate(new Date());
-    }
-
-    if (request instanceof WellnessSubsidyClaimWorkRequest) {
-
-        WellnessSubsidyClaimWorkRequest claim =
-                (WellnessSubsidyClaimWorkRequest) request;
-
-        claim.setPolicyVerified(false);
-        claim.setApprovedSubsidyRate(0.0f);
-        claim.setStatus("Rejected");
-        claim.setResolveDate(new Date());
-    }
-
-    JOptionPane.showMessageDialog(
-            this,
-            "Claim rejected.",
-            "Claim Rejected",
-            JOptionPane.INFORMATION_MESSAGE
-    );
-
-    refreshAll();
-    jTextField1.setText("");
+        refreshAll();
+        jTextField1.setText("");
 
     }//GEN-LAST:event_btnRejectActionPerformed
 
     private void btnRefreshActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefreshActionPerformed
         // TODO add your handling code here:
 
-    refreshAll();
-    jTextField1.setText("");
+        refreshAll();
+        jTextField1.setText("");
 
-    JOptionPane.showMessageDialog(
-        this,
-        "Claims refreshed.", "Refresh",
-        JOptionPane.INFORMATION_MESSAGE
-);
-    
+        JOptionPane.showMessageDialog(
+                this,
+                "Claims refreshed.", "Refresh",
+                JOptionPane.INFORMATION_MESSAGE
+        );
 
 
     }//GEN-LAST:event_btnRefreshActionPerformed
 
     private void refreshAll() {
-        
-    displayedClaims.clear();
 
-    DefaultTableModel model =
-            (DefaultTableModel) jTable1.getModel();
+        displayedClaims.clear();
 
-    model.setRowCount(0);
+        DefaultTableModel model
+                = (DefaultTableModel) jTable1.getModel();
 
-    for (WorkRequest request :
-            organization.getWorkQueue()
-                    .getWorkRequestList()) {
+        model.setRowCount(0);
 
-        if (request instanceof EquipmentDamageClaimWorkRequest) {
+        for (WorkRequest request
+                : organization.getWorkQueue()
+                        .getWorkRequestList()) {
 
-            EquipmentDamageClaimWorkRequest claim =
-                    (EquipmentDamageClaimWorkRequest) request;
+            if (request instanceof EquipmentDamageClaimWorkRequest) {
 
-            displayedClaims.add(claim);
+                EquipmentDamageClaimWorkRequest claim
+                        = (EquipmentDamageClaimWorkRequest) request;
 
-            EquipmentUnit unit =
-                    claim.getDamagedUnit();
+                displayedClaims.add(claim);
 
-            String equipmentName =
-                    unit == null
-                    ? "Unknown equipment"
-                    : unit.getSerialNumber();
+                EquipmentUnit unit
+                        = claim.getDamagedUnit();
 
-            model.addRow(new Object[]{
-                claim.getRequestId(),
-                "Equipment Damage",
-                equipmentName,
-                String.format(
+                String equipmentName
+                        = unit == null
+                                ? "Unknown equipment"
+                                : unit.getSerialNumber();
+
+                model.addRow(new Object[]{
+                    claim.getRequestId(),
+                    "Equipment Damage",
+                    equipmentName,
+                    String.format(
                     "$%.2f",
                     claim.getRepairCostEstimate()
-                ),
-                claim.getStatus()
-            });
-}
+                    ),
+                    claim.getStatus()
+                });
+            }
 
-        if (request instanceof WellnessSubsidyClaimWorkRequest) {
+            if (request instanceof WellnessSubsidyClaimWorkRequest) {
 
-            WellnessSubsidyClaimWorkRequest claim =
-                    (WellnessSubsidyClaimWorkRequest) request;
+                WellnessSubsidyClaimWorkRequest claim
+                        = (WellnessSubsidyClaimWorkRequest) request;
 
-            displayedClaims.add(claim);
+                displayedClaims.add(claim);
 
-            CustomerProfile member =
-                    claim.getMember();
+                CustomerProfile member
+                        = claim.getMember();
 
-            String memberName =
-                    member == null
-                    ? "Unknown member"
-                    : member.getFullName();
+                String memberName
+                        = member == null
+                                ? "Unknown member"
+                                : member.getFullName();
 
-            model.addRow(new Object[]{
-                claim.getRequestId(),
-                "Wellness Subsidy",
-                memberName,
-                String.format(
+                model.addRow(new Object[]{
+                    claim.getRequestId(),
+                    "Wellness Subsidy",
+                    memberName,
+                    String.format(
                     "$%.2f",
                     claim.getRequestedSubsidyAmount()
-                ),
-                claim.getStatus()
-            });
-        
-    }
-}
+                    ),
+                    claim.getStatus()
+                });
+
+            }
+        }
     }
 
 

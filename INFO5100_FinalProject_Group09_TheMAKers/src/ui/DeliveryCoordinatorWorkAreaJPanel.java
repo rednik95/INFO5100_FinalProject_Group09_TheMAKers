@@ -11,6 +11,7 @@ import business.enterprise.Enterprise;
 import business.enterprise.LogisticsAndInsuranceEnterprise;
 import business.organization.Organization;
 import business.useraccount.UserAccount;
+import business.util.EmailNotificationService;
 import business.workqueue.DeliveryAppointmentWorkRequest;
 import business.workqueue.EquipmentDamageClaimWorkRequest;
 import business.workqueue.WorkRequest;
@@ -40,18 +41,19 @@ public class DeliveryCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
     private EcoSystem business;
     private List<DeliveryAppointmentWorkRequest> displayedDeliveries = new ArrayList<>();
 
- public DeliveryCoordinatorWorkAreaJPanel(JPanel container, UserAccount acc, Organization org, Enterprise ent, EcoSystem sys) {
+    public DeliveryCoordinatorWorkAreaJPanel(JPanel container, UserAccount acc, Organization org, Enterprise ent, EcoSystem sys) {
         this.container = container;
         this.account = acc;
         this.organization = org;
         this.enterprise = (LogisticsAndInsuranceEnterprise) ent;
         this.business = sys;
-          initComponents();                 
-          configureTableAndListeners();     
-          refreshAll();             
-       
+        initComponents();
+        configureTableAndListeners();
+        refreshAll();
+
     }
-private void configureTableAndListeners() {
+
+    private void configureTableAndListeners() {
         jTable1.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         jTable1.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
@@ -59,7 +61,6 @@ private void configureTableAndListeners() {
             }
         });
 
-     
         setDetailFieldsEditable(false);
     }
 
@@ -87,19 +88,19 @@ private void configureTableAndListeners() {
         return displayedDeliveries.get(row);
     }
 
-  private String resolveCarrierSummary(DeliveryAppointmentWorkRequest req) {
-    String postal = req.getPostalCode();
-    if (postal == null || postal.trim().length() < 3) {
-        return "No partner (invalid postal code)";
-    }
-    String prefix = postal.trim().substring(0, 3);
-    for (DeliveryServiceArea a : enterprise.getServiceAreas()) {
-        if (a.getPostalPrefix().equalsIgnoreCase(prefix)) {
-            return a.getPartnerName() + " (" + a.getRegionName() + ", Avg Delay: " + a.getAverageDelayHours() + "h)";
+    private String resolveCarrierSummary(DeliveryAppointmentWorkRequest req) {
+        String postal = req.getPostalCode();
+        if (postal == null || postal.trim().length() < 3) {
+            return "No partner (invalid postal code)";
         }
+        String prefix = postal.trim().substring(0, 3);
+        for (DeliveryServiceArea a : enterprise.getServiceAreas()) {
+            if (a.getPostalPrefix().equalsIgnoreCase(prefix)) {
+                return a.getPartnerName() + " (" + a.getRegionName() + ", Avg Delay: " + a.getAverageDelayHours() + "h)";
+            }
+        }
+        return "No partner covers " + prefix.toUpperCase();
     }
-    return "No partner covers " + prefix.toUpperCase();
-}
 
     private void populateSelectedRequestDetails() {
         DeliveryAppointmentWorkRequest req = getSelectedDeliveryRequest();
@@ -107,7 +108,7 @@ private void configureTableAndListeners() {
             clearDetailFields();
             return;
         }
-    
+
         EquipmentUnit unit = req.getAssignedUnit();
         String unitLabel = unit != null
                 ? unit.getSerialNumber() + (unit.getModel() != null ? " - " + unit.getModel().getModelName() : "")
@@ -134,26 +135,50 @@ private void configureTableAndListeners() {
         }
         return tokens[tokens.length - 1];
     }
-    
+
     private String safeString(String s) {
-    return s == null ? "" : s;
-}
-    
-    private Organization findClaimsOrg() {
-    for (Organization o : enterprise.getOrganizationDirectory().getOrganizationList()) {
-        if (o.getName().equals(Organization.Type.WellnessAndDamageClaims.getValue())) {
-            return o;
-        }
+        return s == null ? "" : s;
     }
-    return null;
-}
 
- 
-    
-        
-    
+    private Organization findClaimsOrg() {
+        for (Organization o : enterprise.getOrganizationDirectory().getOrganizationList()) {
+            if (o.getName().equals(Organization.Type.WellnessAndDamageClaims.getValue())) {
+                return o;
+            }
+        }
+        return null;
+    }
 
-    
+    /**
+     * @desc Sends an asynchronous JavaMail delivery status alert to the
+     * appointment's requesting contact.
+     * @param req The updated WR4 delivery appointment
+     * @param extraNote Optional status details (e.g., carrier summary or damage
+     * claim note)
+     */
+    private void notifyDeliverySender(DeliveryAppointmentWorkRequest req, String extraNote) {
+        if (req.getSender() == null || req.getSender().getEmployee() == null) {
+            System.out.println("[Email Skipped] No sender employee attached to delivery " + safeString(req.getRequestId()));
+            return;
+        }
+        String recipient = req.getSender().getEmployee().getEmail();
+        String senderName = req.getSender().getEmployee().getName();
+        String serial = (req.getAssignedUnit() != null)
+                ? req.getAssignedUnit().getSerialNumber() : "N/A";
+
+        String subject = "Delivery Update [" + safeString(req.getStatus()) + "]: " + safeString(req.getRequestId());
+        String body = "Hello " + senderName + ",\n\n"
+                + "Your delivery appointment status has been updated to: " + safeString(req.getStatus()) + "\n"
+                + "Unit Serial #: " + serial + "\n"
+                + "Scheduled Date: " + safeString(req.getScheduledDate()) + "\n"
+                + "Destination: " + safeString(req.getCustomerAddress()) + "\n"
+                + "Assigned Partner: " + resolveCarrierSummary(req) + "\n"
+                + "Notes: " + safeString(extraNote) + "\n\n"
+                + "Regards,\nRegional Delivery Dispatch";
+
+        EmailNotificationService.sendNotificationAsync(recipient, subject, body);
+    }
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -353,6 +378,8 @@ private void configureTableAndListeners() {
             if (req.getAssignedUnit() != null) {
                 req.getAssignedUnit().updateCondition(req.getAssignedUnit().getCurrentCondition(), true);
             }
+
+            notifyDeliverySender(req, "Equipment delivery/pickup completed.");
             refreshAll();
             JOptionPane.showMessageDialog(this, "WR4 appointment marked as Delivered.");
         } else if (choice == 1) {
@@ -375,14 +402,13 @@ private void configureTableAndListeners() {
                 JOptionPane.showMessageDialog(this, "Please enter a valid numeric repair cost.", "Validation Error", JOptionPane.ERROR_MESSAGE);
                 return;
             }
-            
-            Organization claimsOrg = findClaimsOrg();
-    if (claimsOrg == null) {
-        JOptionPane.showMessageDialog(this, "The Wellness & Damage Claims organization isn't set up.");
-        return;
-    }
 
-         
+            Organization claimsOrg = findClaimsOrg();
+            if (claimsOrg == null) {
+                JOptionPane.showMessageDialog(this, "The Wellness & Damage Claims organization isn't set up.");
+                return;
+            }
+
             EquipmentDamageClaimWorkRequest claim = new EquipmentDamageClaimWorkRequest();
             claim.setDamagedUnit(req.getAssignedUnit());
             claim.setDamageDescription(description.trim());
@@ -391,7 +417,6 @@ private void configureTableAndListeners() {
             claim.setSender(account);
             claim.setMessage("WR5 Damage Claim from " + safeString(req.getRequestId()) + ": " + description.trim());
             claim.setStatus("Claim Filed");
-         
 
             claimsOrg.getWorkQueue().getWorkRequestList().add(claim);
             if (req.getAssignedUnit() != null) {
@@ -401,6 +426,9 @@ private void configureTableAndListeners() {
             req.setStatus("Damage Claim Filed (WR5)");
             req.setReceiver(account);
             req.setResolveDate(new Date());
+
+            // @desc Notify the original inventory contact that return damage was logged
+            notifyDeliverySender(req, "Damage reported (" + description.trim() + "). WR5 Claim ID: " + claim.getRequestId());
 
             refreshAll();
             JOptionPane.showMessageDialog(this, "WR5 Equipment Damage Claim routed to Wellness & Damage Claims.");
@@ -415,54 +443,52 @@ private void configureTableAndListeners() {
     }//GEN-LAST:event_btnBackActionPerformed
 
     private void refreshAll() {
-       displayedDeliveries.clear();
+        displayedDeliveries.clear();
 
-    DefaultTableModel tableModel =
-            (DefaultTableModel) jTable1.getModel();
+        DefaultTableModel tableModel
+                = (DefaultTableModel) jTable1.getModel();
 
-    tableModel.setRowCount(0);
-    clearDetailFields();
+        tableModel.setRowCount(0);
+        clearDetailFields();
 
-    for (WorkRequest workRequest
-            : organization.getWorkQueue()
-                    .getWorkRequestList()) {
+        for (WorkRequest workRequest
+                : organization.getWorkQueue()
+                        .getWorkRequestList()) {
 
-        if (workRequest
-                instanceof DeliveryAppointmentWorkRequest) {
+            if (workRequest instanceof DeliveryAppointmentWorkRequest) {
 
-            DeliveryAppointmentWorkRequest request =
-                    (DeliveryAppointmentWorkRequest)
-                            workRequest;
+                DeliveryAppointmentWorkRequest request
+                        = (DeliveryAppointmentWorkRequest) workRequest;
 
-            displayedDeliveries.add(request);
+                displayedDeliveries.add(request);
 
-            String unitName = "";
+                String unitName = "";
 
-            if (request.getAssignedUnit() != null) {
-                unitName =
-                        request.getAssignedUnit()
-                                .getSerialNumber();
+                if (request.getAssignedUnit() != null) {
+                    unitName
+                            = request.getAssignedUnit()
+                                    .getSerialNumber();
+                }
+
+                String senderName = request.getSender() == null
+                        ? ""
+                        : request.getSender().toString();
+
+                String receiverName = request.getReceiver() == null
+                        ? ""
+                        : request.getReceiver().toString();
+
+                tableModel.addRow(new Object[]{
+                    request.getRequestDate(),
+                    unitName,
+                    request.getAppointmentType(),
+                    request.getPostalCode(),
+                    senderName,
+                    receiverName,
+                    request.getStatus()
+                });
             }
-
-            String senderName = request.getSender() == null
-                    ? ""
-                    : request.getSender().toString();
-
-            String receiverName = request.getReceiver() == null
-                    ? ""
-                    : request.getReceiver().toString();
-
-            tableModel.addRow(new Object[]{
-                request.getRequestDate(),
-                unitName,
-                request.getAppointmentType(),
-                request.getPostalCode(),
-                senderName,
-                receiverName,
-                request.getStatus()
-            });
         }
-    }
     }
 
 
