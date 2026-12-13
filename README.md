@@ -142,6 +142,8 @@ flowchart TB
 
 ```mermaid
 classDiagram
+    Organization <|-- EcoSystem
+    Organization <|-- Enterprise
     EcoSystem "1" *-- "*" Network
     Network "1" *-- "1" EnterpriseDirectory
     EnterpriseDirectory "1" *-- "*" Enterprise
@@ -150,6 +152,7 @@ classDiagram
     Enterprise <|-- LogisticsAndInsuranceEnterprise
     Enterprise "1" *-- "1" OrganizationDirectory
     OrganizationDirectory "1" *-- "*" Organization
+    Organization "1" *-- "1" EmployeeDirectory
     Organization "1" *-- "1" UserAccountDirectory
     Organization "1" *-- "1" WorkQueue
     UserAccountDirectory "1" *-- "*" UserAccount
