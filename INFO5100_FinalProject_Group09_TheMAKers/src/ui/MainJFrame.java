@@ -15,6 +15,7 @@ import business.network.Network;
 import business.organization.Organization;
 import business.useraccount.UserAccount;
 import business.util.AppValidator;
+import business.util.DB4OUtil;
 
 import java.awt.CardLayout;
 import javax.swing.JOptionPane;
@@ -28,13 +29,14 @@ import javax.swing.SwingConstants;
 public class MainJFrame extends javax.swing.JFrame {
 
     EcoSystem system;
+    private final DB4OUtil dB4OUtil = DB4OUtil.getInstance();
 
     /**
      * Creates new form PricingMainFrame
      */
     public MainJFrame() {
         initComponents();
-        this.system = ConfigureASystem.configure();
+        system = dB4OUtil.retrieveSystem();
 
         // Window & startup defaults (runs safely after NetBeans initComponents)
         setTitle("GoodLife-FlexGear National Fitness, Equipment Rental & Wellness Ecosystem");
@@ -48,6 +50,14 @@ public class MainJFrame extends javax.swing.JFrame {
         fdUserName.setText("sysadmin");
         fdPassword.setText("Admin@123");
         setLoggedIn(false);
+
+        //add a window - close listener so clicking X also saves
+        this.addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosing(java.awt.event.WindowEvent e) {
+                dB4OUtil.storeSystem(system);
+            }
+        });
     }
 
     public void insert(JPanel jpanel) {
@@ -95,6 +105,7 @@ public class MainJFrame extends javax.swing.JFrame {
         lblPassword.setText("Password");
 
         btnSignup.setText("Sign up");
+        btnSignup.setEnabled(false);
         btnSignup.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnSignupLoginButtonActionPerformed(evt);
@@ -314,6 +325,9 @@ public class MainJFrame extends javax.swing.JFrame {
         layout.show(CardSequencePanel, "card2");
         CardSequencePanel.revalidate();
         CardSequencePanel.repaint();
+
+        //save the entire graph when the user logs out
+        dB4OUtil.storeSystem(system);
     }//GEN-LAST:event_btnLogoutActionPerformed
 
     private void setLoggedIn(boolean loggedIn) {

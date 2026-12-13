@@ -9,6 +9,7 @@ import business.enterprise.Enterprise;
 import business.enterprise.FlexGearEquipmentEnterprise;
 import business.organization.Organization;
 import business.useraccount.UserAccount;
+import business.util.EmailNotificationService;
 import javax.swing.JPanel;
 import business.workqueue.EquipmentRentalOrderWorkRequest;
 import java.util.ArrayList;
@@ -18,21 +19,31 @@ import javax.swing.JOptionPane;
 
 /**
  * @desc Role 4: Rental Order Coordinator WorkArea (FlexGear Enterprise - Org
- * 3). Reviews inbound WR2 orders from GoodLife, dispatches WR3 safety
- * inspections to Org 4, approves orders, and dispatches JavaMail notifications.
- * 
+ * 3). Reviews inbound cross-enterprise WR2 rental orders from GoodLife
+ * Franchise Club Managers, approves or rejects orders, and dispatches automated
+ * JavaMail status notifications to the requesting club contact.
+ *
  * @author Kinder
  */
 public class RentalOrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
 
+    // @desc Navigation container and authenticated session context
     private JPanel container;
     private UserAccount account;
     private Organization organization;
     private FlexGearEquipmentEnterprise enterprise;
-    private ArrayList<EquipmentRentalOrderWorkRequest>
-        rentalOrders = new ArrayList<>();
 
+    private ArrayList<EquipmentRentalOrderWorkRequest> rentalOrders = new ArrayList<>();
 
+    /**
+     * @desc Initializes the Rental Order Coordinator work area with session
+     * context.
+     * @param container Parent CardLayout panel
+     * @param acc Logged-in coordinator account
+     * @param org Equipment Catalog & Rental organization
+     * @param ent Parent FlexGearEquipmentEnterprise
+     * @param sys Root EcoSystem singleton
+     */
     public RentalOrderCoordinatorWorkAreaJPanel(JPanel container, UserAccount acc, Organization org, Enterprise ent, EcoSystem sys) {
         this.container = container;
         this.account = acc;
@@ -40,6 +51,30 @@ public class RentalOrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
         this.enterprise = (FlexGearEquipmentEnterprise) ent;
         initComponents();
         refreshAll();
+    }
+
+    private void notifyOrderSender(EquipmentRentalOrderWorkRequest order, String decision, String note) {
+        if (order.getSender() == null || order.getSender().getEmployee() == null) {
+            System.out.println("[Email Skipped] No sender employee attached to order " + order.getOrderId());
+            return;
+        }
+        String recipient = order.getSender().getEmployee().getEmail();
+        String senderName = order.getSender().getEmployee().getName();
+        String modelName = (order.getRequestedModel() != null)
+                ? order.getRequestedModel().getModelName() : "Requested Equipment";
+
+        String subject = "FlexGear Rental Order " + decision + ": " + order.getOrderId();
+        String body = "Hello " + senderName + ",\n\n"
+                + "Your equipment rental order status has been updated to: " + decision + "\n"
+                + "Order ID: " + order.getOrderId() + "\n"
+                + "Franchise Club: " + order.getFranchiseClubName() + "\n"
+                + "Equipment Model: " + modelName + "\n"
+                + "Duration: " + order.getRentalDurationDays() + " days\n"
+                + "Total Rental Fee: $" + String.format("%.2f", order.getCalculatedRentalFee()) + "\n"
+                + "Details: " + note + "\n\n"
+                + "Regards,\nFlexGear Rental Desk";
+
+        EmailNotificationService.sendNotificationAsync(recipient, subject, body);
     }
 
     /**
@@ -135,136 +170,145 @@ public class RentalOrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
 
     private void btnApproveOrderActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnApproveOrderActionPerformed
         // TODO add your handling code here:
-          int selectedRow = jTable1.getSelectedRow();
+        int selectedRow = jTable1.getSelectedRow();
 
-    if (selectedRow < 0) {
+        if (selectedRow < 0) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Please select a rental order first.",
+                    "No Order Selected",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        EquipmentRentalOrderWorkRequest order
+                = rentalOrders.get(selectedRow);
+
+        order.setStatus("Approved");
+        order.setReceiver(account);
+        order.setResolveDate(new Date());
+        order.setMessage(
+                "Rental order approved for "
+                + order.getFranchiseClubName()
+        );   
+        
+        // @desc Trigger asynchronous JavaMail notification to the requesting club contact
+        String approvalMsg = "Rental order approved for " + order.getFranchiseClubName();
+        notifyOrderSender(order, "Approved", approvalMsg);
+
         JOptionPane.showMessageDialog(
                 this,
-                "Please select a rental order first.",
-                "No Order Selected",
-                JOptionPane.WARNING_MESSAGE
+                "Rental order approved successfully.",
+                "Success",
+                JOptionPane.INFORMATION_MESSAGE
         );
-        return;
-    }
 
-    EquipmentRentalOrderWorkRequest order =
-            rentalOrders.get(selectedRow);
-
-    order.setStatus("Approved");
-    order.setReceiver(account);
-    order.setResolveDate(new Date());
-    order.setMessage(
-            "Rental order approved for "
-            + order.getFranchiseClubName()
-    );
-
-    JOptionPane.showMessageDialog(
-            this,
-            "Rental order approved successfully.",
-            "Success",
-            JOptionPane.INFORMATION_MESSAGE
-    );
-
-    refreshAll();
+        refreshAll();
     }//GEN-LAST:event_btnApproveOrderActionPerformed
 
     private void btnRejectOrderActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRejectOrderActionPerformed
         // TODO add your handling code here:
-          int selectedRow = jTable1.getSelectedRow();
+        int selectedRow = jTable1.getSelectedRow();
 
-    if (selectedRow < 0) {
+        if (selectedRow < 0) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Please select a rental order first.",
+                    "No Order Selected",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        EquipmentRentalOrderWorkRequest order
+                = rentalOrders.get(selectedRow);
+
+        String reason = JOptionPane.showInputDialog(
+                this,
+                "Enter rejection reason:"
+        );
+
+        if (reason == null
+                || reason.trim().isEmpty()) {
+            return;
+        }
+
+        // Update work request status, assignee, and resolution date
+        order.setStatus("Rejected");
+        order.setReceiver(account);
+        order.setResolveDate(new Date());
+        order.setMessage(reason.trim());
+
+        // Trigger asynchronous JavaMail notification with the rejection reason
+        notifyOrderSender(order, "Rejected", "Reason: " + reason.trim());
+        
         JOptionPane.showMessageDialog(
                 this,
-                "Please select a rental order first.",
-                "No Order Selected",
-                JOptionPane.WARNING_MESSAGE
+                "Rental order rejected.",
+                "Order Rejected",
+                JOptionPane.INFORMATION_MESSAGE
         );
-        return;
-    }
 
-    EquipmentRentalOrderWorkRequest order =
-            rentalOrders.get(selectedRow);
-
-    String reason = JOptionPane.showInputDialog(
-            this,
-            "Enter rejection reason:"
-    );
-
-    if (reason == null
-            || reason.trim().isEmpty()) {
-        return;
-    }
-
-    order.setStatus("Rejected");
-    order.setReceiver(account);
-    order.setResolveDate(new Date());
-    order.setMessage(reason.trim());
-
-    JOptionPane.showMessageDialog(
-            this,
-            "Rental order rejected.",
-            "Order Rejected",
-            JOptionPane.INFORMATION_MESSAGE
-    );
-
-    refreshAll();
+        refreshAll();
     }//GEN-LAST:event_btnRejectOrderActionPerformed
 
     private void btnBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackActionPerformed
         // TODO add your handling code here:
         if (container != null
-            && container.getLayout()
-                    instanceof java.awt.CardLayout) {
+                && container.getLayout() instanceof java.awt.CardLayout) {
 
-        java.awt.CardLayout layout =
-                (java.awt.CardLayout) container.getLayout();
+            java.awt.CardLayout layout
+                    = (java.awt.CardLayout) container.getLayout();
 
-        layout.previous(container);
-    }
+            layout.previous(container);
+        }
     }//GEN-LAST:event_btnBackActionPerformed
 
+    /**
+     * @desc Reloads all EquipmentRentalOrderWorkRequest (WR2) entries from the
+     * organization queue into jTable1.
+     */
     private void refreshAll() {
-       rentalOrders.clear();
+        rentalOrders.clear();
 
-    DefaultTableModel tableModel =
-            (DefaultTableModel) jTable1.getModel();
+        DefaultTableModel tableModel
+                = (DefaultTableModel) jTable1.getModel();
 
-    tableModel.setRowCount(0);
+        tableModel.setRowCount(0);
 
-    for (business.workqueue.WorkRequest workRequest
-            : organization.getWorkQueue()
-                    .getWorkRequestList()) {
+        for (business.workqueue.WorkRequest workRequest
+                : organization.getWorkQueue()
+                        .getWorkRequestList()) {
 
-        if (workRequest
-                instanceof EquipmentRentalOrderWorkRequest) {
+            if (workRequest instanceof EquipmentRentalOrderWorkRequest) {
 
-            EquipmentRentalOrderWorkRequest order =
-                    (EquipmentRentalOrderWorkRequest)
-                            workRequest;
+                EquipmentRentalOrderWorkRequest order
+                        = (EquipmentRentalOrderWorkRequest) workRequest;
 
-            rentalOrders.add(order);
+                rentalOrders.add(order);
 
-            String modelName = "";
+                String modelName = "";
 
-            if (order.getRequestedModel() != null) {
-                modelName =
-                        order.getRequestedModel()
-                                .getModelName();
+                if (order.getRequestedModel() != null) {
+                    modelName
+                            = order.getRequestedModel()
+                                    .getModelName();
+                }
+
+                tableModel.addRow(new Object[]{
+                    order.getOrderId(),
+                    order.getFranchiseClubName(),
+                    modelName,
+                    order.getRentalDurationDays(),
+                    String.format(
+                    "$%.2f",
+                    order.getCalculatedRentalFee()
+                    ),
+                    order.getStatus()
+                });
             }
-
-            tableModel.addRow(new Object[]{
-                order.getOrderId(),
-                order.getFranchiseClubName(),
-                modelName,
-                order.getRentalDurationDays(),
-                String.format(
-                        "$%.2f",
-                        order.getCalculatedRentalFee()
-                ),
-                order.getStatus()
-            });
         }
-    }
     }
 
 
