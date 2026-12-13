@@ -207,7 +207,6 @@ public class FranchiseClubManagerWorkAreaJPanel extends javax.swing.JPanel {
         jLabel5 = new javax.swing.JLabel();
         jLabel6 = new javax.swing.JLabel();
         jLabel7 = new javax.swing.JLabel();
-        btnBack = new javax.swing.JButton();
 
         jLabel1.setText("Franchise club");
 
@@ -261,13 +260,6 @@ public class FranchiseClubManagerWorkAreaJPanel extends javax.swing.JPanel {
 
         jLabel7.setText("Estimate rate");
 
-        btnBack.setText("Back");
-        btnBack.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnBackActionPerformed(evt);
-            }
-        });
-
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
         layout.setHorizontalGroup(
@@ -305,9 +297,7 @@ public class FranchiseClubManagerWorkAreaJPanel extends javax.swing.JPanel {
                         .addComponent(jScrollPane1)))
                 .addContainerGap())
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                .addGap(27, 27, 27)
-                .addComponent(btnBack)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGap(27, 610, Short.MAX_VALUE)
                 .addComponent(btnRefresh)
                 .addGap(50, 50, 50))
         );
@@ -342,9 +332,7 @@ public class FranchiseClubManagerWorkAreaJPanel extends javax.swing.JPanel {
                 .addGap(23, 23, 23)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 218, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnRefresh)
-                    .addComponent(btnBack))
+                .addComponent(btnRefresh)
                 .addContainerGap(51, Short.MAX_VALUE))
         );
     }// </editor-fold>//GEN-END:initComponents
@@ -435,14 +423,6 @@ public class FranchiseClubManagerWorkAreaJPanel extends javax.swing.JPanel {
 
     }//GEN-LAST:event_btnSubmitorderActionPerformed
 
-    private void btnBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackActionPerformed
-        // TODO add your handling code here:
-        CardLayout layout
-                = (CardLayout) container.getLayout();
-
-        layout.previous(container);
-    }//GEN-LAST:event_btnBackActionPerformed
-
     private void btnRefreshActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefreshActionPerformed
         // TODO add your handling code here:
         refreshData();
@@ -457,7 +437,6 @@ public class FranchiseClubManagerWorkAreaJPanel extends javax.swing.JPanel {
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton btnBack;
     private javax.swing.JButton btnRefresh;
     private javax.swing.JButton btnSubmitorder;
     private javax.swing.JComboBox<String> cmbEquipmentmodel;
