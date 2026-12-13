@@ -61,7 +61,6 @@ public class MembershipAdvisorWorkAreaJPanel extends javax.swing.JPanel {
         btnDeactivateCustomer = new javax.swing.JButton();
         btnCreateWellnessSubsidy = new javax.swing.JButton();
         btnCreateFitnessAssessment = new javax.swing.JButton();
-        btnBack = new javax.swing.JButton();
         btnAddCustomer = new javax.swing.JButton();
 
         jLabel1.setText("Membership Advisor Work Area");
@@ -100,13 +99,6 @@ public class MembershipAdvisorWorkAreaJPanel extends javax.swing.JPanel {
             }
         });
 
-        btnBack.setText("Back");
-        btnBack.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnBackActionPerformed(evt);
-            }
-        });
-
         btnAddCustomer.setText("Add Customer");
         btnAddCustomer.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -119,50 +111,38 @@ public class MembershipAdvisorWorkAreaJPanel extends javax.swing.JPanel {
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(jScrollPane1)
-                .addContainerGap())
-            .addGroup(layout.createSequentialGroup()
                 .addGap(43, 43, 43)
                 .addComponent(jLabel1)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(btnAddCustomer)
+                .addGap(32, 32, 32))
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                .addGap(20, 31, Short.MAX_VALUE)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(btnBack)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                     .addGroup(layout.createSequentialGroup()
+                        .addGap(15, 15, 15)
                         .addComponent(btnDeactivateCustomer)
-                        .addGap(47, 47, 47)
+                        .addGap(56, 56, 56)
                         .addComponent(btnCreateFitnessAssessment)
-                        .addGap(29, 29, 29)
-                        .addComponent(btnCreateWellnessSubsidy)))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 86, Short.MAX_VALUE)
+                        .addComponent(btnCreateWellnessSubsidy))
+                    .addComponent(jScrollPane1))
                 .addGap(14, 14, 14))
-            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                    .addContainerGap(506, Short.MAX_VALUE)
-                    .addComponent(btnAddCustomer)
-                    .addGap(24, 24, 24)))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addGap(30, 30, 30)
-                .addComponent(jLabel1)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 37, Short.MAX_VALUE)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 243, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(18, 18, 18)
+                .addGap(27, 27, 27)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnCreateWellnessSubsidy)
+                    .addComponent(jLabel1)
+                    .addComponent(btnAddCustomer))
+                .addGap(18, 18, 18)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 243, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnDeactivateCustomer)
                     .addComponent(btnCreateFitnessAssessment)
-                    .addComponent(btnDeactivateCustomer))
-                .addGap(45, 45, 45)
-                .addComponent(btnBack)
-                .addGap(47, 47, 47))
-            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                .addGroup(layout.createSequentialGroup()
-                    .addGap(53, 53, 53)
-                    .addComponent(btnAddCustomer)
-                    .addContainerGap(407, Short.MAX_VALUE)))
+                    .addComponent(btnCreateWellnessSubsidy))
+                .addGap(144, 144, 144))
         );
     }// </editor-fold>//GEN-END:initComponents
 
@@ -205,19 +185,6 @@ public class MembershipAdvisorWorkAreaJPanel extends javax.swing.JPanel {
 
     refreshAll();
     }//GEN-LAST:event_btnDeactivateCustomerActionPerformed
-
-    private void btnBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackActionPerformed
-        // TODO add your handling code here:
-        if (container != null
-            && container.getLayout()
-                    instanceof java.awt.CardLayout) {
-
-        java.awt.CardLayout layout =
-                (java.awt.CardLayout) container.getLayout();
-
-        layout.previous(container);
-        }
-    }//GEN-LAST:event_btnBackActionPerformed
 
     private void btnAddCustomerActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddCustomerActionPerformed
         // TODO add your handling code here:
@@ -538,7 +505,6 @@ public class MembershipAdvisorWorkAreaJPanel extends javax.swing.JPanel {
     
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnAddCustomer;
-    private javax.swing.JButton btnBack;
     private javax.swing.JButton btnCreateFitnessAssessment;
     private javax.swing.JButton btnCreateWellnessSubsidy;
     private javax.swing.JButton btnDeactivateCustomer;
