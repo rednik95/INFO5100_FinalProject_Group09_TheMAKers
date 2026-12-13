@@ -23,6 +23,9 @@ import business.util.AppValidator;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 
+import business.workqueue.EquipmentInspectionWorkRequest;
+import business.workqueue.WorkRequest;
+
 /**
  * @desc Role 5: Inventory Specialist WorkArea (FlexGear Enterprise - Org 3).
  * Manages approved equipment catalog models, serialized units, soft-deletes,
@@ -77,6 +80,7 @@ public class InventorySpecialistWorkAreaJPanel extends javax.swing.JPanel {
         btnscheduleDelivery = new javax.swing.JButton();
         btnDeactive = new javax.swing.JButton();
         btnBack = new javax.swing.JButton();
+        btnRequestInspection = new javax.swing.JButton();
 
         jLabel1.setFont(new java.awt.Font("Helvetica Neue", 1, 14)); // NOI18N
         jLabel1.setText("Equipment and Inventory ");
@@ -139,6 +143,13 @@ public class InventorySpecialistWorkAreaJPanel extends javax.swing.JPanel {
             }
         });
 
+        btnRequestInspection.setText("Request Inspection");
+        btnRequestInspection.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnRequestInspectionActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
         layout.setHorizontalGroup(
@@ -164,6 +175,8 @@ public class InventorySpecialistWorkAreaJPanel extends javax.swing.JPanel {
                     .addGroup(javax.swing.GroupLayout.Alignment.LEADING, layout.createSequentialGroup()
                         .addComponent(jLabel3)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(btnRequestInspection)
+                        .addGap(18, 18, 18)
                         .addComponent(btnscheduleDelivery)
                         .addGap(49, 49, 49)
                         .addComponent(btnDeactive)))
@@ -186,7 +199,8 @@ public class InventorySpecialistWorkAreaJPanel extends javax.swing.JPanel {
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel3)
                     .addComponent(btnscheduleDelivery)
-                    .addComponent(btnDeactive))
+                    .addComponent(btnDeactive)
+                    .addComponent(btnRequestInspection))
                 .addGap(24, 24, 24)
                 .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 188, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
@@ -477,6 +491,86 @@ public class InventorySpecialistWorkAreaJPanel extends javax.swing.JPanel {
 
     }//GEN-LAST:event_btnBackActionPerformed
 
+    private void btnRequestInspectionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRequestInspectionActionPerformed
+        int selectedRow = jTable2.getSelectedRow();
+
+        if (selectedRow < 0) {
+            JOptionPane.showMessageDialog(this,
+                    "Please select an equipment unit first.",
+                    "No Unit Selected", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        EquipmentUnit selectedUnit = displayedUnits.get(selectedRow);
+
+        if ("Inactive".equalsIgnoreCase(selectedUnit.getCurrentCondition())) {
+            JOptionPane.showMessageDialog(this,
+                    "Unit " + selectedUnit.getSerialNumber()
+                    + " is inactive and cannot be inspected.",
+                    "Unit Inactive", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        Organization inspectionOrganization = findInspectionOrganization();
+
+        if (inspectionOrganization == null) {
+            JOptionPane.showMessageDialog(this,
+                    "Equipment Inspection & Repair Organization was not found.",
+                    "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        // Do not create a second request while one is still open for this unit
+        for (WorkRequest workRequest
+                : inspectionOrganization.getWorkQueue().getWorkRequestList()) {
+            if (workRequest instanceof EquipmentInspectionWorkRequest
+                    && ((EquipmentInspectionWorkRequest) workRequest)
+                            .getEquipmentUnit() == selectedUnit
+                    && "Pending Inspection".equals(workRequest.getStatus())) {
+                JOptionPane.showMessageDialog(this,
+                        "An inspection is already pending for unit "
+                        + selectedUnit.getSerialNumber() + " ("
+                        + workRequest.getRequestId() + ").",
+                        "Inspection Already Requested",
+                        JOptionPane.INFORMATION_MESSAGE);
+                return;
+            }
+        }
+
+        EquipmentInspectionWorkRequest request = new EquipmentInspectionWorkRequest();
+        request.setEquipmentUnit(selectedUnit);
+        request.setPreRentalCondition(selectedUnit.getCurrentCondition());
+        request.setSender(account);
+        request.setStatus("Pending Inspection");
+        request.setMessage("Safety inspection requested for "
+                + selectedUnit.getSerialNumber());
+
+        inspectionOrganization.getWorkQueue().getWorkRequestList().add(request);
+        account.getWorkQueue().getWorkRequestList().add(request);
+
+        // Take the unit out of service until the technician certifies it
+        selectedUnit.updateCondition(selectedUnit.getCurrentCondition(), false);
+
+        JOptionPane.showMessageDialog(this,
+                "Inspection request " + request.getRequestId()
+                + " sent to the Maintenance Technician for unit "
+                + selectedUnit.getSerialNumber() + ".",
+                "Inspection Requested", JOptionPane.INFORMATION_MESSAGE);
+
+        refreshAll();
+    }//GEN-LAST:event_btnRequestInspectionActionPerformed
+
+    private Organization findInspectionOrganization() {
+        for (Organization org
+                : enterprise.getOrganizationDirectory().getOrganizationList()) {
+            if (org.getName().equals(
+                    Organization.Type.EquipmentInspectionAndRepair.getValue())) {
+                return org;
+            }
+        }
+        return null;
+    }
+
     private Organization findDeliveryOrganization() {
 
         for (business.network.Network network
@@ -584,6 +678,7 @@ public class InventorySpecialistWorkAreaJPanel extends javax.swing.JPanel {
     private javax.swing.JButton btnAdd;
     private javax.swing.JButton btnBack;
     private javax.swing.JButton btnDeactive;
+    private javax.swing.JButton btnRequestInspection;
     private javax.swing.JButton btnscheduleDelivery;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
@@ -593,4 +688,5 @@ public class InventorySpecialistWorkAreaJPanel extends javax.swing.JPanel {
     private javax.swing.JTable jTable1;
     private javax.swing.JTable jTable2;
     // End of variables declaration//GEN-END:variables
+
 }
