@@ -30,9 +30,9 @@ public class MaintenanceTechnicianWorkAreaJPanel extends javax.swing.JPanel {
     private JPanel container;
     private UserAccount account;
     private Organization organization;
-    
-    private ArrayList<EquipmentInspectionWorkRequest> inspectionRequests =
-        new ArrayList<>();
+
+    private ArrayList<EquipmentInspectionWorkRequest> inspectionRequests
+            = new ArrayList<>();
 
     public MaintenanceTechnicianWorkAreaJPanel(JPanel container, UserAccount acc, Organization org, Enterprise ent, EcoSystem sys) {
         this.container = container;
@@ -40,117 +40,132 @@ public class MaintenanceTechnicianWorkAreaJPanel extends javax.swing.JPanel {
         this.organization = org;
         initComponents();
         btnPassInspection.addActionListener(
-        e -> passInspection()
-);
+                e -> passInspection()
+        );
         refreshTable();
     }
-        
+
     private void passInspection() {
 
-    int selectedRow = jTable1.getSelectedRow();
+        int selectedRow = jTable1.getSelectedRow();
 
-    if (selectedRow < 0) {
+        if (selectedRow < 0) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Please select an inspection request.",
+                    "No Request Selected",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        EquipmentInspectionWorkRequest request
+                = inspectionRequests.get(selectedRow);
+        if (!"Pending Inspection".equals(request.getStatus())) {
+            JOptionPane.showMessageDialog(this,
+                    "Inspection " + request.getRequestId()
+                    + " is already closed (" + request.getStatus() + ").",
+                    "Inspection Closed", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        String condition = JOptionPane.showInputDialog(
+                this,
+                "Enter the equipment condition:"
+        );
+
+        if (condition == null
+                || condition.trim().isEmpty()) {
+            return;
+        }
+
+        String notes = JOptionPane.showInputDialog(
+                this,
+                "Enter technician notes:"
+        );
+
+        if (notes == null) {
+            notes = "";
+        }
+
+        request.setPostRentalCondition(condition.trim());
+        request.setSafetyPassed(true);
+        request.setTechnicianNotes(notes.trim());
+        request.setStatus("Certified");
+        request.setReceiver(account);
+        request.setResolveDate(new Date());
+
+        request.getEquipmentUnit().updateCondition(
+                condition.trim(),
+                true
+        );
+
         JOptionPane.showMessageDialog(
                 this,
-                "Please select an inspection request.",
-                "No Request Selected",
-                JOptionPane.WARNING_MESSAGE
+                "Inspection passed successfully.",
+                "Success",
+                JOptionPane.INFORMATION_MESSAGE
         );
-        return;
-    }
 
-    EquipmentInspectionWorkRequest request =
-            inspectionRequests.get(selectedRow);
-
-    String condition = JOptionPane.showInputDialog(
-            this,
-            "Enter the equipment condition:"
-    );
-
-    if (condition == null
-            || condition.trim().isEmpty()) {
-        return;
-    }
-
-    String notes = JOptionPane.showInputDialog(
-            this,
-            "Enter technician notes:"
-    );
-
-    if (notes == null) {
-        notes = "";
-    }
-
-    request.setPostRentalCondition(condition.trim());
-    request.setSafetyPassed(true);
-    request.setTechnicianNotes(notes.trim());
-    request.setStatus("Certified");
-    request.setReceiver(account);
-    request.setResolveDate(new Date());
-
-    request.getEquipmentUnit().updateCondition(
-            condition.trim(),
-            true
-    );
-
-    JOptionPane.showMessageDialog(
-            this,
-            "Inspection passed successfully.",
-            "Success",
-            JOptionPane.INFORMATION_MESSAGE
-    );
-
-    refreshTable();
+        refreshTable();
 
     }
+
     private void failInspection() {
 
-    int selectedRow = jTable1.getSelectedRow();
+        int selectedRow = jTable1.getSelectedRow();
 
-    if (selectedRow < 0) {
+        if (selectedRow < 0) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Please select an inspection request.",
+                    "No Request Selected",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        EquipmentInspectionWorkRequest request
+                = inspectionRequests.get(selectedRow);
+        if (!"Pending Inspection".equals(request.getStatus())) {
+            JOptionPane.showMessageDialog(this,
+                    "Inspection " + request.getRequestId()
+                    + " is already closed (" + request.getStatus() + ").",
+                    "Inspection Closed", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        String notes = JOptionPane.showInputDialog(
+                this,
+                "Enter the reason for failing the inspection:"
+        );
+
+        if (notes == null
+                || notes.trim().isEmpty()) {
+            return;
+        }
+
+        request.setPostRentalCondition("Damaged");
+        request.setSafetyPassed(false);
+        request.setTechnicianNotes(notes.trim());
+        request.setStatus("Failed - Repair Required");
+        request.setReceiver(account);
+        request.setResolveDate(new Date());
+
+        request.getEquipmentUnit().updateCondition(
+                "Damaged",
+                false
+        );
+
         JOptionPane.showMessageDialog(
                 this,
-                "Please select an inspection request.",
-                "No Request Selected",
+                "Inspection failed. The unit requires repair.",
+                "Inspection Failed",
                 JOptionPane.WARNING_MESSAGE
         );
-        return;
+
+        refreshTable();
     }
-
-    EquipmentInspectionWorkRequest request =
-            inspectionRequests.get(selectedRow);
-
-    String notes = JOptionPane.showInputDialog(
-            this,
-            "Enter the reason for failing the inspection:"
-    );
-
-    if (notes == null
-            || notes.trim().isEmpty()) {
-        return;
-    }
-
-    request.setPostRentalCondition("Damaged");
-    request.setSafetyPassed(false);
-    request.setTechnicianNotes(notes.trim());
-    request.setStatus("Failed - Repair Required");
-    request.setReceiver(account);
-    request.setResolveDate(new Date());
-
-    request.getEquipmentUnit().updateCondition(
-            "Damaged",
-            false
-    );
-
-    JOptionPane.showMessageDialog(
-            this,
-            "Inspection failed. The unit requires repair.",
-            "Inspection Failed",
-            JOptionPane.WARNING_MESSAGE
-    );
-
-    refreshTable();
-}
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -242,7 +257,7 @@ public class MaintenanceTechnicianWorkAreaJPanel extends javax.swing.JPanel {
 
     private void btnPassInspectionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPassInspectionActionPerformed
         // TODO add your handling code here:
-        
+
         passInspection();
     }//GEN-LAST:event_btnPassInspectionActionPerformed
 
@@ -253,60 +268,58 @@ public class MaintenanceTechnicianWorkAreaJPanel extends javax.swing.JPanel {
 
     private void btnBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackActionPerformed
         // TODO add your handling code here:
-        
+
         if (container != null
-            && container.getLayout()
-                    instanceof java.awt.CardLayout) {
+                && container.getLayout() instanceof java.awt.CardLayout) {
 
-        java.awt.CardLayout layout =
-                (java.awt.CardLayout) container.getLayout();
+            java.awt.CardLayout layout
+                    = (java.awt.CardLayout) container.getLayout();
 
-        layout.previous(container);
+            layout.previous(container);
         }
     }//GEN-LAST:event_btnBackActionPerformed
 
     private void refreshTable() {
-       inspectionRequests.clear();
+        inspectionRequests.clear();
 
-    DefaultTableModel tableModel =
-            (DefaultTableModel) jTable1.getModel();
+        DefaultTableModel tableModel
+                = (DefaultTableModel) jTable1.getModel();
 
-    tableModel.setRowCount(0);
+        tableModel.setRowCount(0);
 
-    for (business.workqueue.WorkRequest workRequest
-            : organization.getWorkQueue()
-                    .getWorkRequestList()) {
+        for (business.workqueue.WorkRequest workRequest
+                : organization.getWorkQueue()
+                        .getWorkRequestList()) {
 
-        if (workRequest
-                instanceof EquipmentInspectionWorkRequest) {
+            if (workRequest instanceof EquipmentInspectionWorkRequest) {
 
-            EquipmentInspectionWorkRequest request =
-                    (EquipmentInspectionWorkRequest) workRequest;
+                EquipmentInspectionWorkRequest request
+                        = (EquipmentInspectionWorkRequest) workRequest;
 
-            inspectionRequests.add(request);
+                inspectionRequests.add(request);
 
-            String unitSerialNumber =
-                    request.getEquipmentUnit()
-                            .getSerialNumber();
+                String unitSerialNumber
+                        = request.getEquipmentUnit()
+                                .getSerialNumber();
 
-            String modelName =
-                    request.getEquipmentUnit()
-                            .getModel()
-                            .getModelName();
+                String modelName
+                        = request.getEquipmentUnit()
+                                .getModel()
+                                .getModelName();
 
-            tableModel.addRow(new Object[]{
-                request.getRequestId(),
-                unitSerialNumber,
-                modelName,
-                request.getPreRentalCondition(),
-                request.getPostRentalCondition(),
-                request.isSafetyPassed()
-                        ? "Yes"
-                        : "No",
-                request.getStatus()
-            });
+                tableModel.addRow(new Object[]{
+                    request.getRequestId(),
+                    unitSerialNumber,
+                    modelName,
+                    request.getPreRentalCondition(),
+                    request.getPostRentalCondition(),
+                    request.isSafetyPassed()
+                    ? "Yes"
+                    : "No",
+                    request.getStatus()
+                });
+            }
         }
-    }
     }
 
 
