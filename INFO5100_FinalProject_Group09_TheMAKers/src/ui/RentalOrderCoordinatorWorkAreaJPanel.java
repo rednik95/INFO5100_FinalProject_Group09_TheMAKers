@@ -10,8 +10,11 @@ import business.enterprise.FlexGearEquipmentEnterprise;
 import business.organization.Organization;
 import business.useraccount.UserAccount;
 import business.util.EmailNotificationService;
-import javax.swing.JPanel;
+import business.domain.EquipmentUnit;
+import business.workqueue.EquipmentInspectionWorkRequest;
 import business.workqueue.EquipmentRentalOrderWorkRequest;
+
+import javax.swing.JPanel;
 import java.util.ArrayList;
 import javax.swing.table.DefaultTableModel;
 import java.util.Date;
@@ -51,6 +54,54 @@ public class RentalOrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
         this.enterprise = (FlexGearEquipmentEnterprise) ent;
         initComponents();
         refreshAll();
+    }
+
+    /**
+     * @desc Dispatches a cross-organization WR3 EquipmentInspectionWorkRequest
+     * to Org 4 (Maintenance Tech) when a WR2 rental order is approved.
+     */
+    private void dispatchInspectionRequest(EquipmentRentalOrderWorkRequest order) {
+        if (enterprise == null || enterprise.getOrganizationDirectory() == null) {
+            return;
+        }
+        Organization inspectionOrg = null;
+        for (Organization org : enterprise.getOrganizationDirectory().getOrganizationList()) {
+            if (org.getName().equals(Organization.Type.EquipmentInspectionAndRepair.getValue())) {
+                inspectionOrg = org;
+                break;
+            }
+        }
+        if (inspectionOrg == null) {
+            return;
+        }
+
+        // Find a matching serialized unit for the requested model (or fall back to first available unit)
+        EquipmentUnit targetUnit = null;
+        for (EquipmentUnit unit : enterprise.getUnitInventory()) {
+            if (unit.isAvailable() && !"Inactive".equalsIgnoreCase(unit.getCurrentCondition())) {
+                if (order.getRequestedModel() != null && unit.getModel() == order.getRequestedModel()) {
+                    targetUnit = unit;
+                    break;
+                }
+                if (targetUnit == null) {
+                    targetUnit = unit;
+                }
+            }
+        }
+        if (targetUnit == null) {
+            return;
+        }
+
+        EquipmentInspectionWorkRequest wr3 = new EquipmentInspectionWorkRequest();
+        wr3.setEquipmentUnit(targetUnit);
+        wr3.setPreRentalCondition(targetUnit.getCurrentCondition());
+        wr3.setSafetyPassed(false);
+        wr3.setSender(account);
+        wr3.setStatus("Pending Inspection");
+        wr3.setMessage("Pre-rental safety check for Order " + order.getOrderId() + " (" + targetUnit.getSerialNumber() + ")");
+
+        inspectionOrg.getWorkQueue().getWorkRequestList().add(wr3);
+        account.getWorkQueue().getWorkRequestList().add(wr3);
     }
 
     private void notifyOrderSender(EquipmentRentalOrderWorkRequest order, String decision, String note) {
@@ -191,7 +242,9 @@ public class RentalOrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
         order.setMessage(
                 "Rental order approved for "
                 + order.getFranchiseClubName()
-        );   
+        );
+
+        dispatchInspectionRequest(order);
         
         // @desc Trigger asynchronous JavaMail notification to the requesting club contact
         String approvalMsg = "Rental order approved for " + order.getFranchiseClubName();
@@ -242,7 +295,7 @@ public class RentalOrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
 
         // Trigger asynchronous JavaMail notification with the rejection reason
         notifyOrderSender(order, "Rejected", "Reason: " + reason.trim());
-        
+
         JOptionPane.showMessageDialog(
                 this,
                 "Rental order rejected.",
