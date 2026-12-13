@@ -39,6 +39,9 @@ public class MaintenanceTechnicianWorkAreaJPanel extends javax.swing.JPanel {
         this.account = acc;
         this.organization = org;
         initComponents();
+        // Work areas are the only card in MainJFrame: Back has nowhere to go
+        // (use the Logout button in the sidebar instead)
+        btnBack.setVisible(false);
 
         refreshTable();
     }
